@@ -511,3 +511,8 @@ main{max-width:none;margin:0 0 0 238px;padding:26px 28px 110px}.top{background:t
 #operatorDialog .lc-seller-submit:hover:not(:disabled) {background:#532975}
 #operatorDialog input {min-height:44px;border:1px solid #cbb9dc;border-radius:11px}
 #operatorDialog .error:empty {display:none}
+
+.storeLogoPreview:not([hidden]) {display:flex;align-items:center;gap:12px;margin:8px 0 14px}
+.storeLogoPreview img {width:112px;height:64px;object-fit:contain;background:#fff;border-radius:4px}
+.receipt .receiptCompanyLogo {width:auto;max-width:100%;max-height:18mm;filter:none}
+.receipt .receiptBrandCredit {display:block;width:15mm;max-width:100%;margin:6px 0 0 auto;filter:grayscale(1)}
