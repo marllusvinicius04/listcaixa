@@ -1293,7 +1293,7 @@ const defaultStore = {storeName:'Caixa Rápido',taxId:'',phone:'',address:'',not
 const store = () => ({...defaultStore,...state.store});
 function persist(next,removedProductIds){
  if(accessConfig?.blocked) throw new Error('Acesso temporariamente bloqueado.');
- if(window.LC_CLOUD_ERROR) throw new Error('Conexão interrompida. Recarregue para reconectar.');
+ if(window.LC_CLOUD_ERROR) throw new Error('A conexão foi interrompida. Atualize a página para reconectar.');
  if(activeOperatorId){
    const sessions={...state.operatorSessions};
    if(next.register) sessions[activeOperatorId]={register:next.register,cart:next.cart,discount:next.discount,appliedCoupon:next.appliedCoupon};
@@ -1563,7 +1563,7 @@ document.addEventListener('keydown',event=>{
 });
 $('clearBtn').onclick=()=>{
  if(!confirm('Limpar os itens e o desconto da venda atual?')) return;
- try { setCart([]); status('Venda limpa.'); $('search').focus(); }
+ try { setCart([]); status('Itens e desconto removidos da venda.'); $('search').focus(); }
  catch(error){ status(error.message,true); }
 };
 let activeOperatorId='';
@@ -1593,11 +1593,10 @@ function selectOperator(operator){
 
 function renderOperators(){
  if(!accessConfig || accessConfig.blocked) return;
- const list=$('operatorButtons');
  const operators=[...accessConfig.operators];
  const previous=state.operatorSessions?.legacy?.register;
  if(previous) operators.unshift({id:'legacy',name:previous.operator});
- list.replaceChildren(...operators.map(operator=>{
+ $('operatorButtons').replaceChildren(...operators.map(operator=>{
    const control=button('',()=>selectOperator(operator),'lc-operator');
    control.innerHTML=operatorIcon;
    control.append(node('span',operator.name));
@@ -1606,6 +1605,51 @@ function renderOperators(){
  }));
  $('newOperator').hidden=accessConfig.total>=accessConfig.limit;
  $('operatorPanel').hidden=false;
+ if($('operatorDialog').open) renderOperatorDialog(operators);
+}
+
+let operatorOpening=false;
+
+function renderOperatorDialog(operators){
+ const creating=!$('operatorForm').hidden;
+ const first=!accessConfig.operators.length;
+ $('operatorDialogTitle').textContent=creating
+   ? (first?'Cadastre o primeiro vendedor':'Cadastrar vendedor')
+   : 'Selecione o vendedor';
+ $('operatorDialogHelp').textContent=creating
+   ? (first?'Cadastre um vendedor para começar a operar o caixa.':'Informe o nome que identificará o operador no caixa.')
+   : (operators.length?'Escolha quem vai operar o caixa.':'Nenhum vendedor está disponível. Verifique o limite de operadores da sua conta.');
+ $('operatorCreateChoice').hidden=accessConfig.total>=accessConfig.limit;
+ $('operatorBack').hidden=!operatorOpening||!operators.length;
+ $('operatorForm').querySelector('[type=submit]').textContent=operatorOpening?'Cadastrar e continuar':'Cadastrar vendedor';
+ if(creating) return;
+ $('operatorChoices').replaceChildren(...operators.map(operator=>{
+   const register=state.operatorSessions?.[operator.id]?.register;
+   const control=button('',()=>{
+     $('operatorDialog').close();
+     selectOperator(operator);
+   },'lc-seller-option');
+   const icon=node('span',undefined,'lc-seller-avatar');
+   icon.innerHTML=operatorIcon;
+   const details=node('span',undefined,'lc-seller-details');
+   details.append(node('strong',operator.name),node('small',register?'Continuar caixa aberto':'Abrir caixa'));
+   const arrow=node('span','›','lc-seller-arrow');
+   arrow.setAttribute('aria-hidden','true');
+   control.append(icon,details,arrow);
+   return control;
+ }));
+}
+
+function showOperatorDialog(creating){
+ const dialog=$('operatorDialog');
+ const operatorForm=$('operatorForm');
+ operatorForm.hidden=!creating;
+ $('operatorPicker').hidden=creating;
+ if(creating && !operatorForm.querySelector('[type=submit]').disabled) operatorForm.reset();
+ dialog.querySelector('.error').textContent='';
+ if(!dialog.open) show('operatorDialog');
+ renderOperators();
+ (creating?operatorForm.elements.name:$('operatorChoices').querySelector('button')??dialog.querySelector('[data-close]')).focus();
 }
 
 function applyAccess(config){
@@ -1642,13 +1686,21 @@ function loadOperatorView(next){
 }
 
 $('accessBlocked').addEventListener('cancel',event=>event.preventDefault());
-$('newOperator').onclick=()=>{ $('operatorForm').reset();show('operatorDialog'); };
+$('newOperator').onclick=()=>{
+ operatorOpening=false;
+ showOperatorDialog(true);
+};
+$('operatorCreateChoice').onclick=()=>showOperatorDialog(true);
+$('operatorBack').onclick=()=>showOperatorDialog(false);
+$('operatorDialog').addEventListener('cancel',event=>{
+ if($('operatorForm').querySelector('[type=submit]').disabled) event.preventDefault();
+});
 
 function openRegister(){
- const operator=accessConfig?.operators.find(operator=>operator.id===activeOperatorId);
- if(operator){selectOperator(operator);return;}
- status('Selecione um operador na lista abaixo para abrir o caixa.',true);
- $('operatorPanel').scrollIntoView({block:'nearest'});
+ if(!accessConfig||accessConfig.blocked||!window.LC_CLOUD_READY) return;
+ operatorOpening=true;
+ const hasLegacy=Boolean(state.operatorSessions?.legacy?.register);
+ showOperatorDialog(!accessConfig.operators.length&&!hasLegacy&&accessConfig.total<accessConfig.limit);
 }
 $('openBtn').onclick=openRegister;
 form('openForm',values=>{
@@ -1682,7 +1734,7 @@ form('couponForm',values=>{
  const coupons=state.coupons??[];
  if(!/^[A-Z0-9_-]{1,24}$/.test(code)) throw new Error('Use letras, números, hífen ou sublinhado no código.');
  if(!rate || rate>10000) throw new Error('Informe uma porcentagem maior que zero e de até 100%.');
- if(coupons.some(coupon=>coupon.code===code)) throw new Error('Esse cupom já está cadastrado.');
+ if(coupons.some(coupon=>coupon.code===code)) throw new Error('Este código de cupom já está cadastrado.');
  update({coupons:[...coupons,{code,rate}]});
  $('couponForm').reset(); renderCoupons();
  $('couponDialog').querySelector('.error').textContent='Cupom salvo.';
@@ -1699,7 +1751,7 @@ $('discountBtn').onclick=()=>{
 };
 form('discountForm',values=>{
  const coupon=(state.coupons??[]).find(item=>item.code===couponCode(values.code));
- if(!coupon) throw new Error('Cupom não encontrado. Cadastre o código em Cadastrar cupom.');
+ if(!coupon) throw new Error('Cupom não encontrado. Cadastre o código antes de aplicá-lo.');
  if(!state.cart.length) throw new Error('Adicione produtos antes de aplicar um cupom.');
  update({discount:couponDiscount(coupon,subtotal()),appliedCoupon:coupon});
  $('discountDialog').close(); render(); status('Cupom '+coupon.code+' aplicado ('+percentage(coupon.rate)+').');
@@ -1740,7 +1792,7 @@ function removeCatalogProduct(product){
  const error=$('catalogDialog').querySelector('.error');
  error.textContent='';
  if(Object.values(state.operatorSessions||{}).some(session=>session.cart.some(item=>!item.manual && ids.has(item.id)))){
-   error.textContent='Retire o produto e suas variantes dos carrinhos abertos antes de remover do estoque.';
+   error.textContent='Remova o produto e suas variantes das vendas em andamento antes de excluí-lo do estoque.';
    return;
  }
  const variants=affected.length-1;
@@ -1789,16 +1841,16 @@ $('resetProduct').onclick=resetProduct;
 form('catalogForm',values=>{
  const product={id:editing??newId(),name:values.product.trim(),sku:values.sku.trim(),barcode:values.barcode.trim(),cents:requireAmount(values.price,true),stock:Number(values.stock)};
  const variants=variantDraft.map(v=>({id:v.id??newId(),parentId:product.id,variantName:String(v.name).trim(),name:product.name+' — '+String(v.name).trim(),sku:String(v.sku).trim(),barcode:'',cents:requireAmount(String(v.price),true),stock:Number(v.stock)}));
- if(variants.some(v=>!v.variantName||!v.sku||!Number.isInteger(v.stock)||v.stock<0||v.stock>999999))throw new Error('Preencha nome, SKU, preço e estoque válido de todas as variantes.');
+ if(variants.some(v=>!v.variantName||!v.sku||!Number.isInteger(v.stock)||v.stock<0||v.stock>999999))throw new Error('Informe o nome, o código, o preço e a quantidade em estoque de cada variante.');
  if(!product.name || !product.sku) throw new Error('Informe o nome e o código interno.');
- if(!Number.isInteger(product.stock) || product.stock<0 || product.stock>999999) throw new Error('Informe um estoque inteiro válido.');
+ if(!Number.isInteger(product.stock) || product.stock<0 || product.stock>999999) throw new Error('Informe a quantidade em estoque em unidades inteiras.');
  const codes=[norm(product.sku),product.barcode].filter(Boolean);
  const duplicate=state.catalog.some(other=>other.id!==editing && codes.some(code=>code===norm(other.sku)||code===other.barcode));
- if(duplicate) throw new Error('Esse código já pertence a outro produto.');
+ if(duplicate) throw new Error('Este código já está vinculado a outro produto.');
  const allCodes=[norm(product.sku),...variants.map(v=>norm(v.sku))];
  if(new Set(allCodes).size!==allCodes.length)throw new Error('Os SKUs das variantes devem ser diferentes entre si e do produto principal.');
  if(variants.some(v=>state.catalog.some(other=>other.id!==v.id&&other.id!==product.id&&norm(other.sku)===norm(v.sku))))throw new Error('SKU de variante já cadastrado em outro produto.');
- if(variants.some(v=>v.stock<(state.cart.find(item=>item.id===v.id)?.qty??0)))throw new Error('Estoque de variante menor que a quantidade na venda atual.');
+ if(variants.some(v=>v.stock<(state.cart.find(item=>item.id===v.id)?.qty??0)))throw new Error('O estoque informado para a variante é menor que a quantidade na venda atual.');
  if(product.stock<(state.cart.find(item=>item.id===editing)?.qty??0)) throw new Error('O estoque informado é menor que a quantidade na venda atual.');
  const prior=state.catalog.filter(other=>other.parentId===product.id);
  if(prior.some(v=>!variants.some(n=>n.id===v.id)&&state.cart.some(item=>item.id===v.id)))throw new Error('Retire da venda as variantes que deseja excluir.');
@@ -1823,7 +1875,7 @@ $('pixBtn').onclick=()=>{
 };
 form('pixForm',values=>{
  const pix={pixKey:normalizePixKey(values.pixKey),receiver:values.receiver.trim(),bank:values.bank.trim(),city:values.city.trim()};
- if(!pixText(pix.receiver,25)||!pix.bank||!pixText(pix.city,15)) throw new Error('Preencha recebedor, banco e cidade.');
+ if(!pixText(pix.receiver,25)||!pix.bank||!pixText(pix.city,15)) throw new Error('Informe o nome do recebedor, o banco e a cidade.');
  update({pix}); $('pixDialog').close(); status('Chave Pix salva.');
 });
 const brField=(id,value)=>id+String(value.length).padStart(2,'0')+value;
@@ -1901,7 +1953,7 @@ function prepareMonthlyConfirmation(monthly){
  link.removeAttribute('href');
  help.hidden=false;
  if(!monthly.whatsapp){
-   help.textContent='O WhatsApp do suporte ainda não está configurado.';
+   help.textContent='O número de atendimento pelo WhatsApp ainda não foi informado.';
    return;
  }
  const company=state.store?.storeName?.trim()||'';
@@ -1979,7 +2031,7 @@ function renderPix(method){
  const pix=state.pix;
  if(!pix){
    $('pixDetails').textContent='Para gerar um QR Code, cadastre a chave em Configurar Pix.';
-   $('pixMessage').textContent='Se recebeu por outra chave, você pode registrar a venda após conferir o pagamento.';
+   $('pixMessage').textContent='Se o cliente usou outra chave Pix, confira o pagamento antes de registrar a venda.';
    return;
  }
  $('pixDetails').textContent=pix.receiver+' · '+pix.bank+' · '+money(total());
@@ -2018,7 +2070,7 @@ function updateCash(){
  const cash=fields.method.value==='Dinheiro';
  const fiado=fields.method.value==='Fiado';
  fields.buyerName.required=fiado;
- $('buyerNameLabel').textContent=fiado?'Nome do comprador (obrigatório para fiado)':'Nome do comprador (opcional)';
+ $('buyerNameLabel').textContent=fiado?'Nome do comprador (obrigatório para venda a prazo)':'Nome do comprador (opcional)';
  $('cashOnly').hidden=!cash;
  $('fiadoFields').hidden=!fiado;
  fields.received.required=cash;
@@ -2099,11 +2151,11 @@ $('checkoutForm').onsubmit=async event=>{
    const method=due===0?'Sem cobrança':fields.method.value;
    if(!method) throw new Error('Escolha uma forma de pagamento.');
    const received=method==='Dinheiro'?requireAmount(fields.received.value):due;
-   if(received<due) throw new Error('O valor recebido é menor que o total.');
+   if(received<due) throw new Error('O valor recebido é menor que o total da venda.');
    const quantities=new Map(state.cart.map(item=>[item.id,item.qty]));
    if(state.cart.some(item=>!item.manual&&(state.catalog.find(p=>p.id===item.id)?.stock??0)<item.qty)) throw new Error('Estoque insuficiente. Revise a venda.');
    const buyerName=fields.buyerName.value.trim();
-   if(method==='Fiado'&&!buyerName) throw new Error('Informe o nome do cliente para o fiado.');
+   if(method==='Fiado'&&!buyerName) throw new Error('Informe o nome do cliente para registrar a venda a prazo.');
    const installments=method==='Cartão de crédito'?creditParts():null;
    const installmentAmounts=installments?creditAmounts(due,installments):null;
    const sale={number:state.nextNumber,date:new Date().toISOString(),registerId:state.register.id,operatorId:state.register.operatorId||activeOperatorId,operator:state.register.operator,method,installments,installmentAmounts,amount:due,received,discount:state.discount,coupon:state.appliedCoupon??null,items:state.cart,buyerName:buyerName||null,fiadoCustomer:method==='Fiado'?buyerName:null,fiadoDue:method==='Fiado'?document.getElementById('fiadoDue').value:null};
@@ -2571,7 +2623,7 @@ form('cancelSaleForm',values=>{
  const sale=state.sales.find(item=>item.number===saleToCancel);
  if(!sale||sale.cancellation) throw new Error('Esta venda já foi cancelada ou não está disponível.');
  const selected=[...$('cancelReason').options].some(option=>option.value===values.reason&&!option.disabled);
- if(!selected) throw new Error('Selecione um motivo do cancelamento.');
+ if(!selected) throw new Error('Selecione o motivo do cancelamento.');
  const reason=values.reason==='other'?(values.otherReason??'').trim():values.reason;
  if(!reason) throw new Error('Descreva o motivo do cancelamento.');
  if(sale.method==='Dinheiro'&&sale.amount>registerStats(state.register).expected){
@@ -2621,7 +2673,7 @@ function validateBackup(value){
  const coupon=item=>item&&textValue(item.code)&&Number.isInteger(item.rate)&&item.rate>0&&item.rate<=10000;
  const pix=item=>item&&['pixKey','receiver','bank','city'].every(key=>textValue(item[key]));
  const storeProfile=item=>item&&Object.keys(defaultStore).every(key=>item[key]===undefined||textValue(item[key]));
- if(value?.fiados&&(!Array.isArray(value.fiados)||!value.fiados.every(f=>f&&textValue(f.customer)&&nonnegative(f.amount)&&Array.isArray(f.payments))))throw new Error('Dados de fiados inválidos.');
+ if(value?.fiados&&(!Array.isArray(value.fiados)||!value.fiados.every(f=>f&&textValue(f.customer)&&nonnegative(f.amount)&&Array.isArray(f.payments))))throw new Error('Os dados das contas a receber são inválidos.');
  if(!value||!Array.isArray(value.catalog)||!value.catalog.every(catalog)||!idList(value.catalog,'id')||
     !Array.isArray(value.sales)||!value.sales.every(sale)||!idList(value.sales,'number')||
     !nonnegative(value.nextNumber)||value.nextNumber<1||value.sales.some(item=>item.number>=value.nextNumber)||
@@ -2633,7 +2685,7 @@ function validateBackup(value){
     (value.pix&&!pix(value.pix))||(value.store&&!storeProfile(value.store))||
     (value.appliedCoupon&&!coupon(value.appliedCoupon))||
     (value.coupons&&(!Array.isArray(value.coupons)||!value.coupons.every(coupon)))){
-   throw new Error('Selecione um backup JSON válido do Caixa Rápido.');
+   throw new Error('Selecione um arquivo JSON de backup válido do ListCaixa.');
  }
  return {...value,stock100Applied:true};
 }
@@ -2662,7 +2714,7 @@ $('restoreFile').onchange=async event=>{
    $('restoreSummary').textContent=candidate.catalog.length+' produtos e '+candidate.sales.length+' vendas no backup. A restauração substitui os dados deste navegador.';
    $('applyRestore').disabled=false;
  } catch {
-   if(attempt===restoreRead) feedback.textContent='Não foi possível ler o arquivo como um backup válido do Caixa Rápido.';
+   if(attempt===restoreRead) feedback.textContent='O arquivo selecionado não pôde ser lido como um backup do ListCaixa.';
  }
 };
 form('restoreForm',()=>{
@@ -2715,21 +2767,21 @@ form('movementForm',values=>{
  const note=values.note.trim();
  const cents=requireAmount(values.amount,true);
  if(!note) throw new Error('Informe o motivo do movimento.');
- if(values.kind==='out' && cents>registerStats(state.register).expected) throw new Error('A retirada excede o dinheiro esperado no caixa.');
+ if(values.kind==='out' && cents>registerStats(state.register).expected) throw new Error('O valor da retirada excede o saldo em dinheiro do caixa.');
  const move={kind:values.kind,amount:cents,note,date:new Date().toISOString()};
  update({register:{...state.register,movements:[move,...state.register.movements]}});
  $('movementForm').reset(); renderRegister();
 });
 form('closeForm',values=>{
  requireRegister();
- if(state.cart.length) throw new Error('Finalize ou limpe a venda aberta antes do fechamento.');
+ if(state.cart.length) throw new Error('Finalize ou limpe a venda em andamento antes de fechar o caixa.');
  const counted=requireAmount(values.amount);
  const record={...state.register,...registerStats(state.register),counted,ended:new Date().toISOString()};
  update({register:null,closed:[record,...state.closed]});
  if(activeOperatorId==='legacy') {activeOperatorId='';}
 
  $('closeForm').reset(); renderRegister(); render();
- status('Caixa fechado. Diferença de dinheiro: '+money(record.counted-record.expected)+'.');
+ status('Caixa fechado. Diferença no saldo em dinheiro: '+money(record.counted-record.expected)+'.');
 });
 
 render();
@@ -2743,7 +2795,7 @@ $('startupMessage').hidden=true;
   if(menu && header){
     const aside=document.createElement('aside');aside.className='lc-sidebar';aside.setAttribute('aria-label','Navegação principal');
     const title=document.createElement('p');title.className='lc-side-title';title.textContent='Gerenciamento';aside.appendChild(title);
-    aside.appendChild(menu);header.insertAdjacentElement('afterend',aside);const f=document.createElement('button');f.type='button';f.id='fiadosBtn';f.className='lc-fiados-nav';f.innerHTML='<i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i> Fiados / Contas a receber';aside.appendChild(f);
+    aside.appendChild(menu);header.insertAdjacentElement('afterend',aside);const f=document.createElement('button');f.type='button';f.id='fiadosBtn';f.className='lc-fiados-nav';f.innerHTML='<i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i> Contas a receber';aside.appendChild(f);
   }
   const btn=document.getElementById('checkoutBtn');if(btn)btn.textContent='Finalizar venda · F4';
 })();
@@ -2767,9 +2819,9 @@ const parseBR=v=>{const n=String(v).trim().replace(/\./g,'').replace(',','.');re
 const freshId=()=> 'avulso-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
 el('manualBtn').onclick=()=>{el('manualForm').reset();el('manualDialog').querySelector('.error').textContent='';el('manualDialog').showModal()};
 el('manualForm').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget.elements;const price=parseBR(f.price.value),qty=Number(f.qty.value);try{if(!state.register)throw Error('Abra o caixa antes de lançar um item.');if(!Number.isSafeInteger(price)||price<=0)throw Error('Informe um valor válido maior que zero.');if(!Number.isInteger(qty)||qty<1||qty>99999)throw Error('Quantidade inválida.');const name=f.name.value.trim();if(!name)throw Error('Informe a descrição.');const item={id:freshId(),name,sku:f.kind.value,cents:price,qty,manual:true};setCart([...state.cart,item]);el('manualDialog').close();status('Item avulso adicionado à venda.')}catch(err){el('manualDialog').querySelector('.error').textContent=err.message}});
-function renderFiados(){const list=el('fiadoList');list.replaceChildren();const debts=(state.fiados||[]).filter(d=>(!d.saleNumber||!state.sales.find(s=>s.number===d.saleNumber)?.cancellation));const open=debts.filter(d=>d.amount-d.payments.reduce((a,p)=>a+p.amount,0)>0);el('fiadoTotal').textContent=moneyBR(open.reduce((a,d)=>a+d.amount-d.payments.reduce((x,p)=>x+p.amount,0),0));el('fiadoCount').textContent=new Set(open.map(d=>d.customer.toLowerCase())).size;const query=el('fiadoSearch').value.trim().toLowerCase();for(const d of debts.filter(d=>d.customer.toLowerCase().includes(query))){const paid=d.payments.reduce((a,p)=>a+p.amount,0),balance=d.amount-paid;const card=document.createElement('div');card.className='lc-debt';const title=document.createElement('strong');title.textContent=d.customer+(d.saleNumber?' · Venda nº '+d.saleNumber:' · Cadastro manual')+(d.description?' · '+d.description:'');const info=document.createElement('p');info.textContent='Total: '+moneyBR(d.amount)+' · Recebido: '+moneyBR(paid)+' · Saldo: '+moneyBR(balance)+(d.due?' · Venc.: '+d.due.split('-').reverse().join('/'):'');card.append(title,info);if(balance>0){const amount=document.createElement('input');amount.placeholder='Valor recebido (R$)';amount.inputMode='decimal';amount.setAttribute('aria-label','Valor recebido de '+d.customer);const method=document.createElement('select');for(const m of ['Dinheiro','Pix','Cartão','Outro'])method.add(new Option(m,m));const btn=document.createElement('button');btn.type='button';btn.textContent='Registrar recebimento';btn.onclick=()=>{const value=parseBR(amount.value);if(!Number.isSafeInteger(value)||value<=0||value>balance){alert('Informe um valor entre R$ 0,01 e '+moneyBR(balance));return}if(method.value==='Dinheiro'&&!state.register){alert('Abra o caixa para registrar recebimento em dinheiro.');return}const pay={amount:value,method:method.value,date:new Date().toISOString()};const fiados=(state.fiados||[]).map(x=>x.id===d.id?{...x,payments:[...x.payments,pay]}:x);const patch={fiados};if(method.value==='Dinheiro')patch.register={...state.register,movements:[{kind:'in',amount:value,note:'Recebimento de fiado: '+d.customer+(d.saleNumber?' (venda '+d.saleNumber+')':' (cadastro manual)'),date:pay.date},...state.register.movements]};try{update(patch);renderFiados();status('Recebimento registrado: '+moneyBR(value))}catch(err){alert(err.message)}};card.append(amount,method,btn)}else{const settled=document.createElement('span');settled.textContent='Quitado';card.append(settled)}list.append(card)}if(!list.children.length){const p=document.createElement('p');p.textContent='Nenhum fiado encontrado.';list.append(p)}}
+function renderFiados(){const list=el('fiadoList');list.replaceChildren();const debts=(state.fiados||[]).filter(d=>(!d.saleNumber||!state.sales.find(s=>s.number===d.saleNumber)?.cancellation));const open=debts.filter(d=>d.amount-d.payments.reduce((a,p)=>a+p.amount,0)>0);el('fiadoTotal').textContent=moneyBR(open.reduce((a,d)=>a+d.amount-d.payments.reduce((x,p)=>x+p.amount,0),0));el('fiadoCount').textContent=new Set(open.map(d=>d.customer.toLowerCase())).size;const query=el('fiadoSearch').value.trim().toLowerCase();for(const d of debts.filter(d=>d.customer.toLowerCase().includes(query))){const paid=d.payments.reduce((a,p)=>a+p.amount,0),balance=d.amount-paid;const card=document.createElement('div');card.className='lc-debt';const title=document.createElement('strong');title.textContent=d.customer+(d.saleNumber?' · Venda nº '+d.saleNumber:' · Cadastro manual')+(d.description?' · '+d.description:'');const info=document.createElement('p');info.textContent='Total: '+moneyBR(d.amount)+' · Recebido: '+moneyBR(paid)+' · Saldo: '+moneyBR(balance)+(d.due?' · Vencimento: '+d.due.split('-').reverse().join('/'):'');card.append(title,info);if(balance>0){const amount=document.createElement('input');amount.placeholder='Valor recebido (R$)';amount.inputMode='decimal';amount.setAttribute('aria-label','Valor recebido de '+d.customer);const method=document.createElement('select');for(const m of ['Dinheiro','Pix','Cartão','Outro'])method.add(new Option(m,m));const btn=document.createElement('button');btn.type='button';btn.textContent='Registrar recebimento';btn.onclick=()=>{const value=parseBR(amount.value);if(!Number.isSafeInteger(value)||value<=0||value>balance){alert('Informe um valor entre R$ 0,01 e '+moneyBR(balance));return}if(method.value==='Dinheiro'&&!state.register){alert('Abra o caixa para registrar recebimento em dinheiro.');return}const pay={amount:value,method:method.value,date:new Date().toISOString()};const fiados=(state.fiados||[]).map(x=>x.id===d.id?{...x,payments:[...x.payments,pay]}:x);const patch={fiados};if(method.value==='Dinheiro')patch.register={...state.register,movements:[{kind:'in',amount:value,note:'Recebimento de fiado: '+d.customer+(d.saleNumber?' (venda '+d.saleNumber+')':' (cadastro manual)'),date:pay.date},...state.register.movements]};try{update(patch);renderFiados();status('Recebimento registrado: '+moneyBR(value))}catch(err){alert(err.message)}};card.append(amount,method,btn)}else{const settled=document.createElement('span');settled.textContent='Quitado';card.append(settled)}list.append(card)}if(!list.children.length){const p=document.createElement('p');p.textContent='Nenhuma conta a receber encontrada.';list.append(p)}}
 el('newFiadoBtn').onclick=()=>{el('newFiadoForm').reset();el('newFiadoError').textContent='';el('newFiadoDialog').showModal()};
-el('newFiadoForm').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget.elements;const customer=f.customer.value.trim(),description=f.description.value.trim(),amount=parseBR(f.amount.value);try{if(!customer||!description)throw Error('Informe o cliente e a descrição.');if(!Number.isSafeInteger(amount)||amount<=0)throw Error('Informe um valor válido maior que zero.');const debt={id:'fiado-manual-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),saleNumber:null,customer,description,due:f.due.value,amount,payments:[],date:new Date().toISOString()};update({fiados:[...(state.fiados||[]),debt]});el('newFiadoDialog').close();renderFiados();status('Fiado cadastrado para '+customer+'.')}catch(err){el('newFiadoError').textContent=err.message}});
+el('newFiadoForm').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget.elements;const customer=f.customer.value.trim(),description=f.description.value.trim(),amount=parseBR(f.amount.value);try{if(!customer||!description)throw Error('Informe o cliente e a descrição.');if(!Number.isSafeInteger(amount)||amount<=0)throw Error('Informe um valor válido maior que zero.');const debt={id:'fiado-manual-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),saleNumber:null,customer,description,due:f.due.value,amount,payments:[],date:new Date().toISOString()};update({fiados:[...(state.fiados||[]),debt]});el('newFiadoDialog').close();renderFiados();status('Conta a receber cadastrada para '+customer+'.')}catch(err){el('newFiadoError').textContent=err.message}});
 el('fiadosBtn').onclick=()=>{el('fiadoSearch').value='';renderFiados();el('fiadosDialog').showModal()};el('fiadoSearch').oninput=renderFiados;
 // Fix icons without relying on the broken embedded icon font.
 const paths={manualBtn:'M12 5v14 M5 12h14',clearBtn:'M3 6h18 M8 6V4h8v2 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',discountBtn:'M20 12l-8 8-9-9V4h7z M7.5 8h.01',priceLookup:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16 M17 17l5 5',lastReceipt:'M6 2h12v20l-3-2-3 2-3-2-3 2z M9 7h6 M9 11h6 M9 15h4',dayReportBtn:'M4 20V10 M10 20V4 M16 20v-8 M22 20V7',checkoutBtn:'M3 7h18v12H3z M3 11h18 M7 16h4',fiadosBtn:'M3 12h4l3 3 5-5 6 1 M12 3v3 M9 6h6'};
@@ -2864,9 +2916,9 @@ window.listCaixaTestarServidor = async function() {
  }
  window.lcMensais={
   async list(){
-   if(!window.LC_CLOUD_READY)throw new Error('Conecte o sistema para consultar as mensalidades.');
+   if(!window.LC_CLOUD_READY)throw new Error('Entre no sistema para consultar as mensalidades.');
    try{return await loadRemote('mensaisList');}
-   catch(_){throw new Error('Não foi possível carregar Mensais. Confira a instalação do módulo e a conexão.');}
+   catch(_){throw new Error('Não foi possível carregar as mensalidades. Verifique a conexão e tente novamente.');}
   },
   async write(change){
    if(!window.LC_CLOUD_READY)throw new Error('Conecte o sistema antes de salvar.');
@@ -2876,7 +2928,7 @@ window.listCaixaTestarServidor = async function() {
     const result=await this.list();
     const record=result.clients.find(c=>c.id===change.id);
     if(record?.revision===revision)return result;
-    if((record?.revision||'')!==change.base)throw new Error('O cadastro mudou. Atualize a lista antes de tentar novamente.');
+    if((record?.revision||'')!==change.base)throw new Error('O cadastro foi atualizado. Atualize a lista antes de tentar novamente.');
     await new Promise(resolve=>setTimeout(resolve,400+attempt*200));
    }
    throw new Error('O salvamento não foi confirmado. Atualize a lista e confira o registro.');
@@ -2919,7 +2971,7 @@ window.listCaixaTestarServidor = async function() {
  loginForm.onsubmit=async event=>{
   event.preventDefault();
   if(enter.disabled) return;
-  key=keyInput.value.trim();if(!key){error.textContent='Informe a key de acesso.';return;}
+  key=keyInput.value.trim();if(!key){error.textContent='Informe a chave de acesso.';return;}
   enter.disabled=true;
   error.textContent='';msg.textContent='Validando o acesso…';
   try{
@@ -2933,13 +2985,18 @@ window.listCaixaTestarServidor = async function() {
    loadOperatorView(next);
    gate.hidden=true;gate.style.display='none';keyInput.value='';$('lcSyncControls').hidden=false;sheetStatus(state);indicator.style.color='#197344';
    render();if(typeof renderCatalog==='function')renderCatalog();if(typeof renderSales==='function')renderSales();if(typeof renderRegister==='function')renderRegister();if(typeof renderFiados==='function')renderFiados();
+   if(!state.register){
+    const notice=$('billingNotice');
+    if(notice.open) notice.addEventListener('close',()=>{if(!state.register) openRegister();},{once:true});
+    else openRegister();
+   }
    const refresh=$('lcRefreshSheets');
     refresh.onclick=async()=>{
      if(busy){alert('Aguarde a conclusão do salvamento antes de atualizar.');return;}
      const startedAt=changes;
      refresh.disabled=true;indicator.textContent='Carregando dados…';
      try{const fresh=await loadRemote();if(changes!==startedAt)throw new Error('O caixa mudou durante a consulta. Aguarde o salvamento e atualize novamente.');if(!applyAccess(fresh.access))return;const next=readSheetState(fresh);baseRevision=next._lcRevision||'';loadOperatorView(next);render();if(typeof renderCatalog==='function')renderCatalog();if(typeof renderSales==='function')renderSales();if(typeof renderRegister==='function')renderRegister();if(typeof renderFiados==='function')renderFiados();sheetStatus(state);}
-     catch(e){indicator.textContent='Falha ao atualizar';alert(e.message);}
+     catch(e){indicator.textContent='Não foi possível atualizar';alert(e.message);}
      finally{refresh.disabled=false;}
     };
   }catch(e){fail(e);}
@@ -2957,19 +3014,23 @@ window.listCaixaTestarServidor = async function() {
    error.textContent='Já existe um operador com esse nome.';return;
   }
   if(accessConfig.total>=accessConfig.limit){error.textContent='Limite de operadores atingido.';return;}
+  const continueOpening=operatorOpening;
+  const close=$('operatorDialog').querySelector('[data-close]');
   submit.disabled=true;
+  close.disabled=true;
+  $('operatorBack').disabled=true;
   error.textContent='';
   try{
    await post({action:'operatorCreate',apiKey:key,name});
    const result=await loadRemote('access');
    if(!applyAccess(result.access))return;
-   if(!result.access.operators.some(operator=>operator.name.toLowerCase()===name.toLowerCase())){
-    throw new Error('O cadastro não foi confirmado. Confira o limite de operadores.');
-   }
+   const operator=result.access.operators.find(operator=>operator.name.toLowerCase()===name.toLowerCase());
+   if(!operator) throw new Error('O cadastro não foi confirmado. Confira o limite de operadores.');
    $('operatorDialog').close();
    renderOperators();
+   if(continueOpening) selectOperator(operator);
   }catch(err){error.textContent=err.message;}
-  finally{submit.disabled=false;}
+  finally{submit.disabled=false;close.disabled=false;$('operatorBack').disabled=false;}
  };
  async function checkAccess(){
   if(!window.LC_CLOUD_READY||checkingAccess)return;
@@ -3375,7 +3436,7 @@ nuclear facility.
  const panel=$('mensaisDialog'),month=$('mensaisMonth'),list=$('mensaisList');
  const clientForm=$('mensaisClientForm'),payForm=$('mensaisPayForm');
  let clients=[], editing=null, collecting=null, busy=false;
- const nav=button('Receber mensal',open,'lc-fiados-nav');
+ const nav=button('Mensalidades',open,'lc-fiados-nav');
  nav.id='mensaisBtn';
  document.querySelector('.lc-sidebar').append(nav);
 
@@ -3428,7 +3489,7 @@ nuclear facility.
    const visible=entries.filter(item=>(filter==='all'||filter===statusKey(item))&&
      norm([item.c.name,item.c.document,item.c.phone].join(' ')).includes(query))
      .sort((a,b)=>Number(a.balance===0)-Number(b.balance===0)||a.due.localeCompare(b.due)||a.c.name.localeCompare(b.c.name,'pt-BR'));
-   if(entries.length&&!visible.length)$('mensaisStatus').textContent='Nenhum cliente corresponde aos filtros.';
+   if(entries.length&&!visible.length)$('mensaisStatus').textContent='Nenhum cliente encontrado com os filtros selecionados.';
    list.replaceChildren(...visible.map(item=>{
      const row=node('article',undefined,'lc-month-card');
      const head=node('div',undefined,'row');
@@ -3516,7 +3577,7 @@ nuclear facility.
  form('mensaisPayForm',values=>setPayment(requireAmount(values.received)));
  $('mensaisPaid').onclick=()=>setPayment(collecting.amount);
  $('mensaisUnpaid').onclick=()=>{
-   if(collecting.received===0||confirm('Zerar o valor recebido desta mensalidade?'))setPayment(0);
+   if(collecting.received===0||confirm('Voltar esta mensalidade para pendente e zerar o valor recebido?'))setPayment(0);
  };
 })();
 

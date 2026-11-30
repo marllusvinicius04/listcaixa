@@ -436,3 +436,78 @@ main{max-width:none;margin:0 0 0 238px;padding:26px 28px 110px}.top{background:t
 }
 
 .lc-account-links .lc-account-support{color:#fff;background:#087b49;border-radius:8px}
+
+/* Seleção e cadastro de vendedores */
+#operatorDialog {
+  width:min(460px, calc(100% - 32px));
+  max-width:none;
+  max-height:calc(100dvh - 32px);
+  padding:0;
+  border:1px solid #e5dcef;
+  border-radius:22px;
+  background:#fff;
+  color:#281836;
+  box-shadow:0 24px 70px #23103540;
+  overflow:auto;
+}
+#operatorDialog::backdrop {background:#21142e85}
+#operatorDialog [hidden] {display:none!important}
+#operatorDialog .lc-seller-header {
+  position:relative;
+  padding:24px;
+  background:linear-gradient(135deg,#f1e6fc,#faf7fd);
+  border-bottom:1px solid #ebe1f3;
+}
+#operatorDialog .lc-seller-header h2 {margin:12px 0 6px;font-size:clamp(20px,5vw,26px);color:#281836}
+#operatorDialog .lc-seller-header p {margin:0;color:#5e4a6f;line-height:1.45}
+#operatorDialog .lc-seller-icon,#operatorDialog .lc-seller-avatar {
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:#ebddf7;
+  color:#63388b;
+}
+#operatorDialog .lc-seller-icon {width:44px;height:44px;background:#61358c;color:#fff}
+#operatorDialog .lc-seller-icon svg {width:24px;height:24px}
+#operatorDialog .lc-seller-close {
+  position:absolute;
+  top:16px;
+  right:16px;
+  width:36px;
+  height:36px;
+  padding:0;
+  border:1px solid #e5d7ee;
+  border-radius:50%;
+  background:#fff;
+  color:#50326c;
+  font-size:22px;
+}
+#operatorDialog .lc-seller-body {padding:20px 24px 24px}
+#operatorDialog .lc-seller-choices {display:grid;gap:8px;max-height:34dvh;overflow:auto;padding:3px;margin:-3px}
+#operatorDialog .lc-seller-option {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  padding:10px;
+  text-align:left;
+  border:1px solid #e5dcef;
+  border-radius:13px;
+  background:#fff;
+  color:#281836;
+}
+#operatorDialog .lc-seller-option:hover {background:#f8f1fc;border-color:#c9afdf}
+#operatorDialog .lc-seller-avatar {flex:0 0 38px;height:38px}
+#operatorDialog .lc-seller-details {display:grid;gap:3px;flex:1;min-width:0;overflow-wrap:anywhere}
+#operatorDialog .lc-seller-details small {color:#685574;font-weight:500}
+#operatorDialog .lc-seller-arrow {color:#70469a;font-size:23px;line-height:1}
+#operatorDialog .lc-seller-secondary,#operatorDialog .lc-seller-submit {
+  width:100%;
+  min-height:42px;
+  border-radius:11px;
+}
+#operatorDialog .lc-seller-secondary {margin-top:12px;background:#f7f1fb;color:#563175;border:1px solid #e7d9f1}
+#operatorDialog .lc-seller-submit {margin-top:8px;background:#65368e;color:#fff;border:1px solid #65368e}
+#operatorDialog .lc-seller-submit:hover:not(:disabled) {background:#532975}
+#operatorDialog input {min-height:44px;border:1px solid #cbb9dc;border-radius:11px}
+#operatorDialog .error:empty {display:none}
