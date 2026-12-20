@@ -1792,12 +1792,14 @@ $('hasVariants').onchange=()=>{if($('hasVariants').checked&&!variantDraft.length
 $('addVariant').onclick=()=>{variantDraft.push({name:'',sku:'',price:'',stock:'0'});drawVariants();};
 function packagePreview(){
  const f=$('catalogForm').elements, kind=f.packKind.value, n=kind==='Unidade'?1:Number(f.packSize.value), q=Number(f.packQty.value), base=Number(f.stock.value);
- f.packSize.disabled=kind==='Unidade';
+ const plural={Unidade:'unidades',Fardo:'fardos',Caixa:'caixas',Engradado:'engradados'}[kind];
+ f.packSize.disabled=kind==='Unidade'; $('packSizeWrap').hidden=kind==='Unidade';
+ $('packQtyLabel').textContent='Quantidade de '+plural+' recebidos'; $('packSizeLabel').textContent='Unidades por '+kind.toLowerCase(); $('packCostLabel').textContent='Custo por '+kind.toLowerCase()+' (opcional)'; $('packBase').textContent='Estoque atual: '+base+' unidades';
  $('packPreview').textContent=Number.isInteger(n)&&n>0&&Number.isInteger(q)&&q>=0?'Entrada: '+(n*q)+' unidades • Estoque final: '+(base+n*q)+' unidades':'Informe quantidades inteiras válidas.';
 }
-function packageLoad(product){const f=$('catalogForm').elements;f.packKind.value='Unidade';f.packQty.value='0';f.packSize.value='1';for(const k of ['Fardo','Caixa','Engradado'])f['size'+k].value=product?.packages?.[k]||'';f.packCost.value='';packagePreview();}
+function packageLoad(product){const f=$('catalogForm').elements;f.packKind.value='Unidade';f.packQty.value='0';f.packSize.value='1';f.packCost.value='';packagePreview();}
 $('catalogForm').addEventListener('input',packagePreview);
-$('catalogForm').elements.packKind.addEventListener('change',()=>{const f=$('catalogForm').elements,k=f.packKind.value;f.packSize.value=k==='Unidade'?1:(f['size'+k].value||1);packagePreview();});
+$('catalogForm').elements.packKind.addEventListener('change',()=>{const f=$('catalogForm').elements,k=f.packKind.value;f.packSize.value=k==='Unidade'?1:(state.catalog.find(p=>p.id===editing)?.packages?.[k]||'');packagePreview();});
 function resetProduct(){
  variantDraft=[];drawVariants();
  editing=null;
@@ -1865,7 +1867,7 @@ form('catalogForm',values=>{
  const product={...(state.catalog.find(x=>x.id===editing)||{}),id:editing??newId(),name:values.product.trim(),supplier:values.supplier.trim(),sku:values.sku.trim(),barcode:values.barcode.trim(),cents:requireAmount(values.price,true),stock:Number(values.stock)};
  const kind=values.packKind, qty=Number(values.packQty||0), size=kind==='Unidade'?1:Number(values.packSize);
  if(!Number.isInteger(qty)||qty<0||!Number.isInteger(size)||size<1)throw Error('Quantidade de embalagens inválida.');
- product.packages={};for(const k of ['Fardo','Caixa','Engradado']){const n=Number(values['size'+k]||0);if(!Number.isInteger(n)||n<0)throw Error('Unidades por embalagem inválidas.');if(n)product.packages[k]=n;}
+ product.packages={...(product.packages||{})};
  if(kind!=='Unidade'&&qty)product.packages[kind]=size;
  const base=product.stock, added=qty*size;
  if(added&&values.packCost!=='' ){const cost=requireAmount(values.packCost,true);if(base>0&&!(product.cost>0))throw Error('Cadastre o custo do estoque anterior na Gestão de preços antes de calcular o custo médio.');product.cost=Math.round((base*(product.cost||0)+qty*cost)/(base+added));}

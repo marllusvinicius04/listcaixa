@@ -174,7 +174,7 @@ Awesome, nor vice versa. **Please do not use brand logos for any purpose except
 to represent the company, product, or service to which they refer.**
 
 -->
-<link rel="stylesheet" href="style.css?v=svb-pack-1">
+<link rel="stylesheet" href="style.css?v=svb-pack-2">
 
 
 
@@ -187,7 +187,7 @@ to represent the company, product, or service to which they refer.**
 <header>
  <div class="brand"><img src="./logo.png" alt="ListCaixa"><span id="lcHeaderCompany" class="lc-header-company"></span></div>
  <details class="menuWrap" id="mainMenu"><summary><span class="menuIcon" aria-hidden="true">&#xf0c9;</span>Menu do caixa<span class="menuIcon menuCaret" aria-hidden="true">&#xf107;</span></summary>
- <nav aria-label="Menu do PDV"><button id="clubBtn">Cadastrados</button><button id="generatePixBtn">Gerar Pix</button><button id="priceManageBtn">Gestão de preços</button><button id="financeDashBtn">Dashboard financeiro</button><button id="returnsBtn">Controle de cascos</button><button id="homeBtn">Início</button><button id="deliveryBtn">Catálogo</button><button id="catalogBtn"><span class="menuIcon" aria-hidden="true">&#xf468;</span>Produtos e estoque</button><button id="salesBtn"><span class="menuIcon" aria-hidden="true">&#xf201;</span>Vendas</button><button id="registerBtn"><span class="menuIcon" aria-hidden="true">&#xf788;</span>Caixa</button><button id="storeBtn"><span class="menuIcon" aria-hidden="true">&#xf543;</span>Editar empresa</button><button id="pixBtn"><span class="menuIcon" aria-hidden="true">&#xf029;</span>Configurar Pix</button><button id="couponBtn"><span class="menuIcon" aria-hidden="true">&#xf3ff;</span>Cadastrar cupom</button></nav></details>
+ <nav aria-label="Menu do PDV"><button id="clubBtn">Cadastrados</button><button id="generatePixBtn">QR Code rápido</button><button id="priceManageBtn">Gestão de preços</button><button id="financeDashBtn">Dashboard financeiro</button><button id="returnsBtn">Controle de cascos</button><button id="homeBtn">Início</button><button id="deliveryBtn">Catálogo</button><button id="catalogBtn"><span class="menuIcon" aria-hidden="true">&#xf468;</span>Produtos e estoque</button><button id="salesBtn"><span class="menuIcon" aria-hidden="true">&#xf201;</span>Vendas</button><button id="registerBtn"><span class="menuIcon" aria-hidden="true">&#xf788;</span>Caixa</button><button id="storeBtn"><span class="menuIcon" aria-hidden="true">&#xf543;</span>Editar empresa</button><button id="pixBtn"><span class="menuIcon" aria-hidden="true">&#xf029;</span>Configurar Pix</button><button id="couponBtn"><span class="menuIcon" aria-hidden="true">&#xf3ff;</span>Cadastrar cupom</button></nav></details>
  <button id="accountSettings" type="button" aria-label="Configurações da conta" title="Configurações da conta">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3h3.4l.6 2.4 1.5.9 2.4-.7 1.7 2.9-1.8 1.7v1.7l1.8 1.7-1.7 2.9-2.4-.7-1.5.9-.6 2.4h-3.4l-.6-2.4-1.5-.9-2.4.7-1.7-2.9 1.8-1.7v-1.7L4.1 8.5l1.7-2.9 2.4.7 1.5-.9z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3"/></svg>
  </button>
@@ -312,15 +312,15 @@ to represent the company, product, or service to which they refer.**
 </dialog>
 <dialog id="catalogDialog"><div class="row"><h2>Produtos e estoque</h2><button data-close>Fechar</button></div>
  <form id="catalogForm">
-  <label>Nome do produto<input name="product" maxlength="80" required></label><label>Nome do fornecedor<input name="supplier" maxlength="120" placeholder="Ex.: Distribuidora" list="lcSuppliers"></label><datalist id="lcSuppliers"></datalist>
+  <label>Nome do produto<input name="product" maxlength="80" required></label><label>Nome do fornecedor (opcional)<input name="supplier" maxlength="120" placeholder="Ex.: Distribuidora" list="lcSuppliers"></label><datalist id="lcSuppliers"></datalist>
   <div class="fields">
    <label>Código interno<input name="sku" maxlength="25" required></label>
    <label>Código de barras<input name="barcode" maxlength="32" inputmode="numeric" pattern="[0-9]+"></label>
    <button type="button" id="openBarcodeScanner">Leitor de código de barras</button>
    <label>Preço unitário (R$)<input name="price" inputmode="decimal" required></label>
-   <label>Estoque (unidades)<input name="stock" type="number" min="0" max="999999" step="1" required></label>
+   <input name="stock" type="hidden" value="0">
   </div>
-  <section class="sv-pack"><h3>Embalagens e entrada de estoque</h3><p class="hint">O estoque acima é o saldo base. A entrada abaixo será somada ao salvar.</p><div class="fields"><label>Fardo · unidades<input name="sizeFardo" type="number" min="1" step="1"></label><label>Caixa · unidades<input name="sizeCaixa" type="number" min="1" step="1"></label><label>Engradado · unidades<input name="sizeEngradado" type="number" min="1" step="1"></label></div><div class="fields"><label>Tipo de entrada<select name="packKind"><option>Unidade</option><option>Fardo</option><option>Caixa</option><option>Engradado</option></select></label><label>Quantidade recebida<input name="packQty" type="number" min="0" step="1" value="0"></label><label>Unidades por embalagem<input name="packSize" type="number" min="1" step="1" value="1"></label><label>Custo por embalagem (opcional)<input name="packCost" inputmode="decimal"></label></div><div id="packPreview" role="status"></div></section>
+  <section class="sv-pack"><h3>Entrada de estoque</h3><p id="packBase" class="hint"></p><label>Tipo de embalagem<select name="packKind"><option>Unidade</option><option>Fardo</option><option>Caixa</option><option>Engradado</option></select></label><div class="fields"><label><span id="packQtyLabel">Quantidade de unidades</span><input name="packQty" type="number" min="0" step="1" value="0" required></label><label id="packSizeWrap" hidden><span id="packSizeLabel">Unidades por embalagem</span><input name="packSize" type="number" min="1" step="1" value="1"></label><label><span id="packCostLabel">Custo por unidade (opcional)</span><input name="packCost" inputmode="decimal"></label></div><div id="packPreview" role="status"></div></section>
   <div class="lc-variants">
    <label class="lc-toggle"><input id="hasVariants" type="checkbox"> Este produto possui variantes (tamanho, cor, sabor etc.)</label>
    <div id="variantArea" hidden><div class="row"><strong>Variantes do produto</strong><button type="button" id="addVariant">+ Adicionar variante</button></div><div id="variantRows"></div></div>
@@ -549,6 +549,6 @@ to represent the company, product, or service to which they refer.**
 </dialog>
 
 
-<dialog id="deliveryDialog"><div class="row"><h2>Catálogo • Seu Vinícius</h2><button onclick="this.closest('dialog').close()">Fechar</button></div><div id="deliveryTabs"><button data-dtab="overview">Visão geral</button><button data-dtab="orders">Vendas e pedidos</button><button data-dtab="products">Produtos</button><button data-dtab="categories">Categorias</button><button data-dtab="settings">Configurações</button></div><p id="deliveryStatus"></p><div id="deliveryContent"></div></dialog><script src="script.js"></script><script src="delivery.js"></script>
-<script src="finance.js?v=svb-gestao-pro-5"></script><script src="club.js?v=svb-gestao-pro-5"></script></body>
+<dialog id="deliveryDialog"><div class="row"><h2>Catálogo • Seu Vinícius</h2><button onclick="this.closest('dialog').close()">Fechar</button></div><div id="deliveryTabs"><button data-dtab="overview">Visão geral</button><button data-dtab="orders">Vendas e pedidos</button><button data-dtab="products">Produtos</button><button data-dtab="categories">Categorias</button><button data-dtab="settings">Configurações</button></div><p id="deliveryStatus"></p><div id="deliveryContent"></div></dialog><script src="script.js?v=svb-pack-2"></script><script src="delivery.js"></script>
+<script src="finance.js?v=svb-pack-2"></script><script src="club.js?v=svb-pack-2"></script></body>
 </html>
