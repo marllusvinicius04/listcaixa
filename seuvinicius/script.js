@@ -1790,14 +1790,21 @@ function drawVariants(){
 }
 $('hasVariants').onchange=()=>{if($('hasVariants').checked&&!variantDraft.length)variantDraft.push({name:'',sku:'',price:'',stock:'0'});if(!$('hasVariants').checked)variantDraft=[];drawVariants();};
 $('addVariant').onclick=()=>{variantDraft.push({name:'',sku:'',price:'',stock:'0'});drawVariants();};
-function packagePreview(){
- const f=$('catalogForm').elements, kind=f.packKind.value, n=kind==='Unidade'?1:Number(f.packSize.value), q=Number(f.packQty.value), base=Number(f.stock.value);
- const plural={Unidade:'unidades',Fardo:'fardos',Caixa:'caixas',Engradado:'engradados'}[kind];
- f.packSize.disabled=kind==='Unidade'; $('packSizeWrap').hidden=kind==='Unidade';
- $('packQtyLabel').textContent='Quantidade de '+plural+' recebidos'; $('packSizeLabel').textContent='Unidades por '+kind.toLowerCase(); $('packCostLabel').textContent='Custo por '+kind.toLowerCase()+' (opcional)'; $('packBase').textContent='Estoque atual: '+base+' unidades';
- $('packPreview').textContent=Number.isInteger(n)&&n>0&&Number.isInteger(q)&&q>=0?'Entrada: '+(n*q)+' unidades • Estoque final: '+(base+n*q)+' unidades':'Informe quantidades inteiras válidas.';
+function stockResult(mode,base,qty,size){
+ if(mode==='keep')return base;
+ if(!Number.isSafeInteger(qty)||qty<0||!Number.isSafeInteger(size)||size<1)throw Error('Informe quantidades inteiras válidas.');
+ return (mode==='add'?base:0)+qty*size;
 }
-function packageLoad(product){const f=$('catalogForm').elements;f.packKind.value='Unidade';f.packQty.value='0';f.packSize.value='1';f.packCost.value='';packagePreview();}
+function packagePreview(){
+ const f=$('catalogForm').elements, mode=f.stockMode.value, kind=f.packKind.value, n=kind==='Unidade'?1:Number(f.packSize.value), q=Number(f.packQty.value), base=state.catalog.find(p=>p.id===editing)?.stock??0;
+ const plural={Unidade:'unidades',Fardo:'fardos',Caixa:'caixas',Engradado:'engradados'}[kind];
+ $('packControls').hidden=mode==='keep';
+ for(const k of ['packKind','packQty','packSize','packCost'])f[k].disabled=mode==='keep'||(k==='packSize'&&kind==='Unidade')||(k==='packCost'&&mode==='replace'&&!!editing);
+ $('packSizeWrap').hidden=kind==='Unidade'; f.packCost.closest('label').hidden=mode==='replace'&&!!editing;
+ $('packQtyLabel').textContent='Quantidade de '+plural; $('packSizeLabel').textContent='Unidades por '+kind.toLowerCase(); $('packCostLabel').textContent='Custo por '+kind.toLowerCase()+' (opcional)'; $('packBase').textContent='Estoque atual: '+base+' unidades';
+ try{$('packPreview').textContent=(mode==='keep'?'Sem alteração • ':mode==='add'?'Entrada: '+n*q+' unidades • ':'Novo saldo informado • ')+'Estoque final: '+stockResult(mode,base,q,n)+' unidades';}catch(e){$('packPreview').textContent=e.message;}
+}
+function packageLoad(product){const f=$('catalogForm').elements; $('stockModeWrap').hidden=!product; f.stockMode.value=product?'keep':'replace'; f.packKind.value='Unidade';f.packQty.value='0';f.packSize.value='1';f.packCost.value='';packagePreview();}
 $('catalogForm').addEventListener('input',packagePreview);
 $('catalogForm').elements.packKind.addEventListener('change',()=>{const f=$('catalogForm').elements,k=f.packKind.value;f.packSize.value=k==='Unidade'?1:(state.catalog.find(p=>p.id===editing)?.packages?.[k]||'');packagePreview();});
 function resetProduct(){
@@ -1865,14 +1872,14 @@ $('catalogSearch').oninput=renderCatalog;
 $('resetProduct').onclick=resetProduct;
 form('catalogForm',values=>{
  const product={...(state.catalog.find(x=>x.id===editing)||{}),id:editing??newId(),name:values.product.trim(),supplier:values.supplier.trim(),sku:values.sku.trim(),barcode:values.barcode.trim(),cents:requireAmount(values.price,true),stock:Number(values.stock)};
- const kind=values.packKind, qty=Number(values.packQty||0), size=kind==='Unidade'?1:Number(values.packSize);
- if(!Number.isInteger(qty)||qty<0||!Number.isInteger(size)||size<1)throw Error('Quantidade de embalagens inválida.');
+ const mode=editing?values.stockMode:'replace', kind=values.packKind||'Unidade', qty=Number(values.packQty||0), size=kind==='Unidade'?1:Number(values.packSize);
+ const base=state.catalog.find(x=>x.id===editing)?.stock??0;
+ product.stock=stockResult(mode,base,qty,size);
  product.packages={...(product.packages||{})};
- if(kind!=='Unidade'&&qty)product.packages[kind]=size;
- const base=product.stock, added=qty*size;
- if(added&&values.packCost!=='' ){const cost=requireAmount(values.packCost,true);if(base>0&&!(product.cost>0))throw Error('Cadastre o custo do estoque anterior na Gestão de preços antes de calcular o custo médio.');product.cost=Math.round((base*(product.cost||0)+qty*cost)/(base+added));}
- product.stock=base+added;
- if(added)product.packageEntries=[...(product.packageEntries||[]),{date:new Date().toISOString(),kind,qty,size,units:added,cost:values.packCost===''?null:requireAmount(values.packCost,true),supplier:product.supplier}].slice(-30);
+ if(mode!=='keep'&&kind!=='Unidade'&&qty)product.packages[kind]=size;
+ const added=qty*size;
+ if(mode!=='keep'&&added&&values.packCost){const cost=requireAmount(values.packCost,true);if(mode==='add'&&base>0&&!(product.cost>0))throw Error('Cadastre o custo do estoque anterior na Gestão de preços antes de calcular o custo médio.');product.cost=Math.round(mode==='add'?(base*(product.cost||0)+qty*cost)/(base+added):cost/size);}
+ if(mode!=='keep'&&(added||mode==='replace'))product.packageEntries=[...(product.packageEntries||[]),{date:new Date().toISOString(),kind,qty,size,units:added,operation:mode,previousStock:base,finalStock:product.stock,cost:values.packCost?requireAmount(values.packCost,true):null,supplier:product.supplier}].slice(-30);
  const variants=variantDraft.map(v=>({...(state.catalog.find(x=>x.id===v.id)||{}),id:v.id??newId(),parentId:product.id,variantName:String(v.name).trim(),name:product.name+' — '+String(v.name).trim(),sku:String(v.sku).trim(),barcode:'',cents:requireAmount(String(v.price),true),stock:Number(v.stock)}));
  if(variants.some(v=>!v.variantName||!v.sku||!Number.isInteger(v.stock)||v.stock<0||v.stock>999999))throw new Error('Informe o nome, o código, o preço e a quantidade em estoque de cada variante.');
  if(!product.name || !product.sku) throw new Error('Informe o nome e o código interno.');
