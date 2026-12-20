@@ -575,3 +575,20 @@ dialog:not(#deliveryDialog){border:1px solid #dce5f1;border-radius:18px;box-shad
 @media(max-width:360px){.summary>div.row{align-items:flex-start;flex-direction:column;gap:4px!important}}
 @media(prefers-reduced-motion:reduce){.lc-sidebar nav button{transition:none}}
 }
+
+/* PDV: preserve usable list height, even on short desktop windows. */
+@media screen and (min-width:851px){
+ html,body{height:100%;overflow:hidden!important}
+ body>main{flex:1 1 0!important;height:auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;display:block!important;padding-bottom:16px!important;scrollbar-gutter:stable}
+ main .counter{display:grid!important;grid-template-columns:minmax(235px,30%) minmax(0,1fr)!important;grid-template-rows:minmax(340px,calc(100dvh - 350px)) auto auto!important;overflow:hidden!important;min-height:0!important;align-items:stretch!important}
+ .counter>.searchPanel,.counter>.ticket{height:auto!important;min-height:0!important;overflow:hidden!important}
+ .counter>.ticket>.tablebox{flex:1 1 0!important;min-height:0!important;height:auto!important;overflow:auto!important;scrollbar-gutter:stable}
+ .counter>.searchPanel #products{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;scrollbar-gutter:stable}
+ .counter>.summary,.counter>.actions{position:static!important;min-height:0!important}
+ .ticket thead th{position:sticky;top:0;z-index:2;background:#f0f4fa}
+}
+@media screen and (max-width:850px){
+ .counter>.ticket>.tablebox{height:auto!important;min-height:180px!important;max-height:55dvh!important;overflow:auto!important;scrollbar-gutter:stable}
+ .counter>.searchPanel #products{max-height:40dvh!important;overflow-y:auto!important}
+ .counter>.summary,.counter>.actions{position:static!important}
+}
