@@ -2689,7 +2689,28 @@ function filteredSales(){
  const date=$('salesDate').value;
  return operatorSales().filter(sale=>!date || new Date(sale.date).toLocaleDateString('sv-SE')===date);
 }
+function renderSalesOverview(){
+ const rows=filteredSales(), valid=rows.filter(s=>!s.cancellation), canceled=rows.filter(s=>s.cancellation);
+ const sum=a=>a.reduce((n,s)=>n+s.amount,0), total=sum(valid), root=$('salesOverview');
+ root.replaceChildren();
+ const hero=node('div',undefined,'lc-sales-hero');
+ hero.append(node('span',$('salesDate').value?'Vendas líquidas · '+$('salesDate').value.split('-').reverse().join('/'):'Vendas líquidas · Todo o período'),node('strong',money(total)),node('small',valid.length+' vendas concluídas · valores após descontos, sem canceladas'));
+ root.append(hero);
+ const grid=node('div',undefined,'lc-sales-grid');
+ for(const [label,value] of [['Total registrado',money(sum(rows))],['Vendas concluídas',valid.length],['Ticket médio',money(valid.length?Math.round(total/valid.length):0)],['Itens vendidos',valid.reduce((n,s)=>n+s.items.reduce((a,i)=>a+i.qty,0),0)],['Cancelamentos',money(sum(canceled))+' · '+canceled.length],['Descontos concedidos',money(valid.reduce((n,s)=>n+(s.discount||0),0))]]){
+ const card=node('div',undefined,'lc-sales-card');card.append(node('span',label),node('strong',String(value)));grid.append(card);}
+ root.append(grid);
+ const methods=new Map(), products=new Map();
+ for(const s of valid){methods.set(s.method,(methods.get(s.method)||0)+s.amount);for(const i of s.items){products.set(i.name,(products.get(i.name)||0)+i.qty);}}
+ const panels=node('div',undefined,'lc-sales-panels');
+ for(const [title,entries,format] of [['Por forma de pagamento',[...methods].sort((a,b)=>b[1]-a[1]),money],['Produtos mais vendidos',[...products].sort((a,b)=>b[1]-a[1]).slice(0,5),n=>n+' un.']]){
+ const panel=node('div',undefined,'lc-sales-card');panel.append(node('h3',title));const max=Math.max(1,...entries.map(e=>e[1]));
+ for(const [name,value] of entries){const line=node('div',undefined,'lc-sales-line');line.append(node('span',name),node('strong',format(value)));const bar=node('div',undefined,'lc-sales-track'), fill=node('div');fill.style.width=(100*value/max)+'%';bar.append(fill);panel.append(line,bar);}
+ if(!entries.length)panel.append(node('p','Sem vendas concluídas.'));panels.append(panel);}
+ root.append(panels,node('p','Resumo das vendas do operador autorizado. Fiado, quando registrado, representa venda a prazo, não dinheiro recebido. Cancelamentos são atribuídos à data original da venda.','hint'));
+}
 function renderSales(){
+ renderSalesOverview();
  $('salesList').replaceChildren(...filteredSales().map(sale=>{
    const row=node('div',undefined,'row');
    const label=node('div','Nº '+sale.number+' · '+money(sale.amount));
@@ -2747,7 +2768,10 @@ form('cancelSaleForm',values=>{
  status('Venda nº '+sale.number+' cancelada.'+(removedProducts?' O saldo foi devolvido aos produtos ainda cadastrados.':' Estoque atualizado.'));
 });
 $('salesDate').onchange=renderSales;
-$('salesBtn').onclick=()=>{renderSales();show('salesDialog');};
+$('salesToday').onclick=()=>{$('salesDate').value=dayKey(new Date());renderSales();};
+$('salesYesterday').onclick=()=>{const d=new Date();d.setDate(d.getDate()-1);$('salesDate').value=dayKey(d);renderSales();};
+$('salesAll').onclick=()=>{$('salesDate').value='';renderSales();};
+$('salesBtn').onclick=()=>{$('salesDate').value=dayKey(new Date());renderSales();show('salesDialog');};
 function download(filename,mime,contents){
  const payload=mime==='application/pdf' && typeof contents==='string' ? Uint8Array.from(contents, ch=>ch.charCodeAt(0)&255) : contents;
  const url=URL.createObjectURL(new Blob([payload],{type:mime}));

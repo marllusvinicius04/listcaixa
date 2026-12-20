@@ -464,7 +464,7 @@ to represent the company, product, or service to which they refer.**
  <label>Data do relatório<input type="date" id="reportDate" required></label><div id="reportSummary" class="metrics" aria-live="polite"></div>
  <button class="primary" id="reportDownload">Baixar PDF</button><div id="reportLoading" class="busy" role="status" hidden><span class="spinner" aria-hidden="true"></span>Preparando relatório…</div><p class="error" id="reportError" role="status"></p>
 </dialog>
-<dialog id="salesDialog"><div class="row"><h2>Histórico de vendas</h2><button data-close>Fechar</button></div><label>Data da venda<input id="salesDate" type="date"></label><button id="exportBtn">Exportar vendas em CSV</button> <button id="backupBtn">Baixar backup dos dados</button> <button id="restoreBtn">Restaurar backup</button><div id="salesList" class="list"></div></dialog>
+<dialog id="salesDialog"><div class="row"><h2>Visão geral de vendas</h2><button data-close>Fechar</button></div><div class="lc-sales-filter"><button id="salesToday">Hoje</button><button id="salesYesterday">Ontem</button><button id="salesAll">Todo o período</button><label>Data da venda<input id="salesDate" type="date"></label></div><section id="salesOverview" aria-live="polite"></section><h3>Histórico de vendas</h3><button id="exportBtn">Exportar vendas em CSV</button> <button id="backupBtn">Baixar backup dos dados</button> <button id="restoreBtn">Restaurar backup</button><div id="salesList" class="list"></div></dialog>
 <dialog id="cancelSaleDialog" aria-labelledby="cancelSaleTitle">
  <div class="row"><h2 id="cancelSaleTitle">Cancelar venda</h2><button data-close>Voltar</button></div>
  <p id="cancelSaleSummary"></p><p id="cancelPaymentHint" class="hint"></p>
