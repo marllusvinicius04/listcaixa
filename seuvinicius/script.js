@@ -1398,7 +1398,7 @@ function renderProducts(){
    const stock=available(product);
    label.append(node('small',product.sku+' · '+(stock>0?stock+' em estoque':'Sem saldo · ajuste em Produtos e estoque')));
    const control=button('',()=>selectProduct(product),'product');
-   control.append(label,node('span',money(product.cents),'value'));
+   if(product.deliveryImage){const img=node('img',undefined,'lc-product-thumb');img.src=product.deliveryImage;img.alt='';control.append(img);} control.append(label,node('span',money(product.cents),'value'));
    fragment.append(control);
  }
  results.append(fragment);
@@ -1433,7 +1433,7 @@ function selectProduct(product){
  field.max=available(product);
  field.value='1';
  $('selectedProduct').textContent=product.name+' · '+money(unitPrice(product))+' por unidade · '+available(product)+' disponíveis';
- updateItemTotal();
+ if(product.deliveryImage){const img=node('img',undefined,'lc-product-thumb');img.src=product.deliveryImage;img.alt='';$('selectedProduct').prepend(img);} updateItemTotal();
  $('products').hidden=true;
  show('quantityDialog');
  field.focus();
@@ -1845,8 +1845,8 @@ $('catalogBtn').onclick=()=>{resetProduct(); $('catalogSearch').value=''; render
 $('catalogSearch').oninput=renderCatalog;
 $('resetProduct').onclick=resetProduct;
 form('catalogForm',values=>{
- const product={id:editing??newId(),name:values.product.trim(),sku:values.sku.trim(),barcode:values.barcode.trim(),cents:requireAmount(values.price,true),stock:Number(values.stock)};
- const variants=variantDraft.map(v=>({id:v.id??newId(),parentId:product.id,variantName:String(v.name).trim(),name:product.name+' — '+String(v.name).trim(),sku:String(v.sku).trim(),barcode:'',cents:requireAmount(String(v.price),true),stock:Number(v.stock)}));
+ const product={...(state.catalog.find(x=>x.id===editing)||{}),id:editing??newId(),name:values.product.trim(),sku:values.sku.trim(),barcode:values.barcode.trim(),cents:requireAmount(values.price,true),stock:Number(values.stock)};
+ const variants=variantDraft.map(v=>({...(state.catalog.find(x=>x.id===v.id)||{}),id:v.id??newId(),parentId:product.id,variantName:String(v.name).trim(),name:product.name+' — '+String(v.name).trim(),sku:String(v.sku).trim(),barcode:'',cents:requireAmount(String(v.price),true),stock:Number(v.stock)}));
  if(variants.some(v=>!v.variantName||!v.sku||!Number.isInteger(v.stock)||v.stock<0||v.stock>999999))throw new Error('Informe o nome, o código, o preço e a quantidade em estoque de cada variante.');
  if(!product.name || !product.sku) throw new Error('Informe o nome e o código interno.');
  if(!Number.isInteger(product.stock) || product.stock<0 || product.stock>999999) throw new Error('Informe a quantidade em estoque em unidades inteiras.');
@@ -3016,7 +3016,7 @@ for(const [id,d] of Object.entries(paths)){const b=el(id);if(!b)continue;b.query
 // Endereço do serviço ListCaixa.
 // O servidor exige LC_API_KEY para consultar/gravar dados. Nunca publique essa chave no HTML.
 window.LISTCAIXA_API = {
-  url: 'https://script.google.com/macros/s/AKfycbzoWqyZTFXfTGTaXHCCFhlRy1ofuaVBL_VHGext_ZFficL2JNNJr7SDpkGZCBTB_6BOOg/exec',
+  url: 'https://script.google.com/macros/s/AKfycbxRidtGoXBKuXAsEo57ISS8I-aqsvJI6dthgLXTI2P_icvuKWhWUFQ7zOM9HG27r4aMBA/exec',
   mode: 'cloud',
   storage: 'cloud',
   connected: false
@@ -3106,7 +3106,7 @@ window.listCaixaTestarServidor = async function() {
   queue.catch(()=>{});
  }
  window.LC_CLOUD_SAVE=save;
- window.lcDeliveryOrders=async (change={})=>{await queue;const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'catalogManage',apiKey:key,...change})});const v=await r.json();if(!v.ok)throw Error(v.error);return v.data;};
+ window.lcDeliveryOrders=async (change={})=>{await queue;const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'catalogManage',apiKey:key,...change})});const v=await r.json();if(!v.ok)throw Error(v.error);if(change.id){const fresh=await loadRemote();const next=readSheetState(fresh);baseRevision=next._lcRevision||'';loadOperatorView(next);render();}return v.data;};
  window.lcDeliveryFlush=()=>queue;
 
  const loginForm=$('lcCloudForm'), remember=$('lcCloudRemember');
@@ -3865,7 +3865,7 @@ function lcMonthlyGuide(item,pix,code){
  const sidebar=document.querySelector('.lc-sidebar');
  const nav=sidebar.querySelector('nav');
  const groups=[
-   ['Operação',[['catalogBtn','M3 7h18v13H3zM3 9l3-5h12l3 5M9 12h6'],['salesBtn','M4 4v16h16M7 14l4-4 4 2 4-6'],['registerBtn','M3 8h18v11H3zM3 11h18M15 15h3'],['deliveryBtn','M3 7h18v14H3zM8 7V5a4 4 0 0 1 8 0v2']]],
+   ['Operação',[['homeBtn','M3 10l9-7 9 7v11H3zM9 21v-8h6v8'],['catalogBtn','M3 7h18v13H3zM3 9l3-5h12l3 5M9 12h6'],['salesBtn','M4 4v16h16M7 14l4-4 4 2 4-6'],['registerBtn','M3 8h18v11H3zM3 11h18M15 15h3'],['deliveryBtn','M3 7h18v14H3zM8 7V5a4 4 0 0 1 8 0v2']]],
    ['Financeiro',[['fiadosBtn','M4 6h16v12H4zM8 6v12M12 12h5'],['mensaisBtn','M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h2m4 0h2']]],
    ['Documentos',[['budgetBtn','M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7'],['avulsoReceiptBtn','M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8m-8 4h4']]],
    ['Configurações',[['storeBtn','M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8'],['pixBtn','M12 3l9 9-9 9-9-9zM8 12l4-4 4 4-4 4z']]]
@@ -3887,3 +3887,5 @@ function lcMonthlyGuide(item,pix,code){
    nav.append(section);
  }
 })();
+
+$('homeBtn').onclick=()=>{document.querySelectorAll('dialog[open]').forEach(x=>x.close());window.scrollTo(0,0);$('search').focus();};
