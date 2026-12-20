@@ -1481,7 +1481,13 @@ function changeQty(item,delta){
    status('');
  } catch(error){ status(error.message,true); }
 }
+function renderHeaderCompany(){
+ const name=String(state.store?.storeName||'').trim();
+ $('lcHeaderCompany').textContent=name||'Empresa não cadastrada';
+ $('lcHeaderCompany').title=name;
+}
 function render(){
+ renderHeaderCompany();
  renderOperators();
  const register=state.register;
  $('registerStatus').textContent=register?'Caixa aberto':'Caixa fechado';
@@ -2347,6 +2353,7 @@ form('storeForm',values=>{
  for(const name of Object.keys(defaultStore)) profile[name]=values[name].trim();
  if(!profile.storeName) throw new Error('Informe o nome da loja.');
  update({store:profile});
+ renderHeaderCompany();
  $('storeDialog').close();
  status('Dados da empresa salvos.');
 });
