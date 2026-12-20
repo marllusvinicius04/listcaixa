@@ -592,3 +592,4 @@ dialog:not(#deliveryDialog){border:1px solid #dce5f1;border-radius:18px;box-shad
  .counter>.searchPanel #products{max-height:40dvh!important;overflow-y:auto!important}
  .counter>.summary,.counter>.actions{position:static!important}
 }
+.club-dialog{width:min(850px,96vw);max-height:90dvh;overflow:auto}.club-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.club-item{display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid #e0e7f0;flex-wrap:wrap}.club-item img,.club-dialog button img{width:42px;height:48px;object-fit:contain;vertical-align:middle;margin-right:8px}.club-item input{width:85px}.club-dialog canvas{display:block;max-width:100%;height:auto;margin:12px auto}.club-dialog textarea{width:100%;min-height:90px;overflow-wrap:anywhere}.club-dialog .deliveryCard{margin:12px 0}

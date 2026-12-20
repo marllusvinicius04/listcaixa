@@ -3029,7 +3029,7 @@ for(const [id,d] of Object.entries(paths)){const b=el(id);if(!b)continue;b.query
 // Endereço do serviço ListCaixa.
 // O servidor exige LC_API_KEY para consultar/gravar dados. Nunca publique essa chave no HTML.
 window.LISTCAIXA_API = {
-  url: 'https://script.google.com/macros/s/AKfycbzlGekKvjKgslxF_2Go04gn-8fSuCEUJXsed7zmsYHtDPY0CC5Sg3z4xrzb9B_SE_5Bhg/exec',
+  url: 'https://script.google.com/macros/s/AKfycbyc0E5DJMSzh6Bv4QO39UQR5GPLjZPFtgpwPr2Ic9QsnqgeTs_2YYzEFGf3NI194BB-5w/exec',
   mode: 'cloud',
   storage: 'cloud',
   connected: false
@@ -3880,7 +3880,7 @@ function lcMonthlyGuide(item,pix,code){
  const nav=sidebar.querySelector('nav');
  const groups=[
    ['Operação',[['homeBtn','M3 10l9-7 9 7v11H3zM9 21v-8h6v8'],['catalogBtn','M3 7h18v13H3zM3 9l3-5h12l3 5M9 12h6'],['salesBtn','M4 4v16h16M7 14l4-4 4 2 4-6'],['registerBtn','M3 8h18v11H3zM3 11h18M15 15h3'],['deliveryBtn','M3 7h18v14H3zM8 7V5a4 4 0 0 1 8 0v2']]],
-   ['Financeiro',[['priceManageBtn','M4 5h16v14H4zM8 9h8M8 15h8'],['financeDashBtn','M4 4v16h16M8 15v-4M12 15V7M16 15v-6'],['fiadosBtn','M4 6h16v12H4zM8 6v12M12 12h5'],['mensaisBtn','M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h2m4 0h2']]],
+   ['Clientes',[['clubBtn','M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-4']]],['Financeiro',[['generatePixBtn','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4h-7z'],['priceManageBtn','M4 5h16v14H4zM8 9h8M8 15h8'],['financeDashBtn','M4 4v16h16M8 15v-4M12 15V7M16 15v-6'],['fiadosBtn','M4 6h16v12H4zM8 6v12M12 12h5'],['mensaisBtn','M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h2m4 0h2']]],
    ['Retornáveis',[['returnsBtn','M10 2h4v5l3 4v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l3-4zM10 4h4M7 13h10M7 18h10']]],['Documentos',[['budgetBtn','M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7'],['avulsoReceiptBtn','M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8m-8 4h4']]],
    ['Configurações',[['storeBtn','M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8'],['pixBtn','M12 3l9 9-9 9-9-9zM8 12l4-4 4 4-4 4z']]]
  ];
