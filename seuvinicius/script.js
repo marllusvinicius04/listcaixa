@@ -1420,10 +1420,11 @@ function couponDiscount(coupon,value){
  return Math.round(value*coupon.rate/10000);
 }
 function setCart(cart){
+ window.lcQuietCart=true;
  const value=subtotal(cart);
  const coupon=cart.length?state.appliedCoupon:null;
  const discount=coupon?couponDiscount(coupon,value):Math.min(state.discount,Math.max(0,value-1));
- update({cart,discount,appliedCoupon:coupon});
+ try{update({cart,discount,appliedCoupon:coupon});}finally{window.lcQuietCart=false;}
  render();
 }
 function selectProduct(product){
@@ -2750,6 +2751,7 @@ $('cancelReason').onchange=()=>{
 };
 let saleToCancel=null;
 function openCancellation(sale){
+ if(sale.catalogOrderId){window.lcCancelOnline(sale.catalogOrderId);return;}
  saleToCancel=sale.number;
  $('cancelSaleForm').reset();
  updateCancelReason();
@@ -3021,7 +3023,7 @@ for(const [id,d] of Object.entries(paths)){const b=el(id);if(!b)continue;b.query
 // Endereço do serviço ListCaixa.
 // O servidor exige LC_API_KEY para consultar/gravar dados. Nunca publique essa chave no HTML.
 window.LISTCAIXA_API = {
-  url: 'https://script.google.com/macros/s/AKfycbxRidtGoXBKuXAsEo57ISS8I-aqsvJI6dthgLXTI2P_icvuKWhWUFQ7zOM9HG27r4aMBA/exec',
+  url: 'https://script.google.com/macros/s/AKfycbxNo3BXry6k3KiE39Oe59PMKgn29Pex9qi99yurjEhJo5GjYaSXqyNcm6bXIYCIYzT7OQ/exec',
   mode: 'cloud',
   storage: 'cloud',
   connected: false
@@ -3104,7 +3106,7 @@ window.listCaixaTestarServidor = async function() {
  }
  function fail(err){if(accessConfig?.blocked)return;queue=Promise.resolve();window.LC_CLOUD_ERROR=true;window.LC_CLOUD_READY=false;$('lcSyncControls').hidden=true;gate.hidden=false;gate.style.display='flex';msg.textContent='Falha na sincronização. Não registre novas vendas até corrigir a conexão.';error.textContent=err.message;indicator.hidden=true;document.getElementById('lcCloudConnect').textContent='Reconectar';}
  function save(next,removedProductIds=[],operatorId=''){
-  const snapshot=structuredClone(next);const finishLoading=window.lcLoading.start();changes++;busy++;indicator.hidden=false;indicator.textContent='Salvando alterações…';indicator.style.color='#7a4b10';
+  const snapshot=structuredClone(next);const finishLoading=window.lcQuietCart?()=>{}:window.lcLoading.start();changes++;busy++;indicator.hidden=false;indicator.textContent='Salvando alterações…';indicator.style.color='#7a4b10';
   queue=queue.then(()=>writeRemote(snapshot,removedProductIds,operatorId)).then(()=>{
    if(removedProductIds.length) status('Remoção do estoque confirmada.');
    busy--;if(!busy){sheetStatus(state);indicator.style.color='#197344';}}).catch(err=>{busy=0;fail(err);throw err;});
