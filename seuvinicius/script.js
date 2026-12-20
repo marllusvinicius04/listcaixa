@@ -1821,15 +1821,18 @@ function removeCatalogProduct(product){
  }
 }
 function renderCatalog(){
- $('catalogList').replaceChildren(...filterProducts($('catalogSearch').value).map(product=>{
+ $('lcSuppliers').replaceChildren(...[...new Set(state.catalog.map(p=>p.supplier).filter(Boolean))].sort().map(n=>new Option(n,n)));
+ $('catalogList').replaceChildren(...state.catalog.filter(product=>filterProducts($('catalogSearch').value).includes(product)||norm(product.supplier||'').includes(norm($('catalogSearch').value))).map(product=>{
    const row=node('div',undefined,'row');
    const label=node('div',product.name);
+   if(product.supplier)label.append(node('div','Fornecedor: '+product.supplier,'hint'));
    label.append(node('div',product.sku+' · '+money(product.cents)+' · '+product.stock+' em estoque','hint'));
    const actions=node('div',undefined,'lc-catalog-actions');
    actions.append(button('Editar',()=>{
      editing=product.id;
      const fields=$('catalogForm').elements;
      fields.product.value=product.name;
+     fields.supplier.value=product.supplier||'';
      fields.sku.value=product.sku;
      fields.barcode.value=product.barcode;
      fields.price.value=decimal(product.cents);
@@ -1842,7 +1845,7 @@ function renderCatalog(){
    const remove=button('Remover',()=>removeCatalogProduct(product),'danger');
    remove.setAttribute('aria-label','Remover '+product.name+' do estoque');
    actions.append(remove);
-   row.append(label,actions);
+   const identity=node('div',undefined,'lc-supplier-product');if(product.deliveryImage){const img=node('img',undefined,'lc-product-thumb');img.src=product.deliveryImage;img.alt='';identity.append(img);}identity.append(label);row.append(identity,actions);
    return row;
  }));
  if(!$('catalogList').children.length) $('catalogList').append(node('p','Nenhum produto encontrado.'));
@@ -1851,7 +1854,7 @@ $('catalogBtn').onclick=()=>{resetProduct(); $('catalogSearch').value=''; render
 $('catalogSearch').oninput=renderCatalog;
 $('resetProduct').onclick=resetProduct;
 form('catalogForm',values=>{
- const product={...(state.catalog.find(x=>x.id===editing)||{}),id:editing??newId(),name:values.product.trim(),sku:values.sku.trim(),barcode:values.barcode.trim(),cents:requireAmount(values.price,true),stock:Number(values.stock)};
+ const product={...(state.catalog.find(x=>x.id===editing)||{}),id:editing??newId(),name:values.product.trim(),supplier:values.supplier.trim(),sku:values.sku.trim(),barcode:values.barcode.trim(),cents:requireAmount(values.price,true),stock:Number(values.stock)};
  const variants=variantDraft.map(v=>({...(state.catalog.find(x=>x.id===v.id)||{}),id:v.id??newId(),parentId:product.id,variantName:String(v.name).trim(),name:product.name+' — '+String(v.name).trim(),sku:String(v.sku).trim(),barcode:'',cents:requireAmount(String(v.price),true),stock:Number(v.stock)}));
  if(variants.some(v=>!v.variantName||!v.sku||!Number.isInteger(v.stock)||v.stock<0||v.stock>999999))throw new Error('Informe o nome, o código, o preço e a quantidade em estoque de cada variante.');
  if(!product.name || !product.sku) throw new Error('Informe o nome e o código interno.');
@@ -2170,7 +2173,7 @@ $('checkoutForm').onsubmit=async event=>{
    if(method==='Fiado'&&!buyerName) throw new Error('Informe o nome do cliente para registrar a venda a prazo.');
    const installments=method==='Cartão de crédito'?creditParts():null;
    const installmentAmounts=installments?creditAmounts(due,installments):null;
-   const sale={number:state.nextNumber,date:new Date().toISOString(),registerId:state.register.id,operatorId:state.register.operatorId||activeOperatorId,operator:state.register.operator,method,installments,installmentAmounts,amount:due,received,discount:state.discount,coupon:state.appliedCoupon??null,items:state.cart,buyerName:buyerName||null,fiadoCustomer:method==='Fiado'?buyerName:null,fiadoDue:method==='Fiado'?document.getElementById('fiadoDue').value:null};
+   const sale={number:state.nextNumber,date:new Date().toISOString(),registerId:state.register.id,operatorId:state.register.operatorId||activeOperatorId,operator:state.register.operator,method,installments,installmentAmounts,amount:due,received,discount:state.discount,coupon:state.appliedCoupon??null,items:state.cart.map(i=>({...i,costAtSale:state.catalog.find(p=>p.id===i.id)?.cost??null})),buyerName:buyerName||null,fiadoCustomer:method==='Fiado'?buyerName:null,fiadoDue:method==='Fiado'?document.getElementById('fiadoDue').value:null};
    savingSale=true;
    const attempt=paymentAttempt;
    $('confirmSale').disabled=true;
@@ -3026,7 +3029,7 @@ for(const [id,d] of Object.entries(paths)){const b=el(id);if(!b)continue;b.query
 // Endereço do serviço ListCaixa.
 // O servidor exige LC_API_KEY para consultar/gravar dados. Nunca publique essa chave no HTML.
 window.LISTCAIXA_API = {
-  url: 'https://script.google.com/macros/s/AKfycbxNo3BXry6k3KiE39Oe59PMKgn29Pex9qi99yurjEhJo5GjYaSXqyNcm6bXIYCIYzT7OQ/exec',
+  url: 'https://script.google.com/macros/s/AKfycbzlGekKvjKgslxF_2Go04gn-8fSuCEUJXsed7zmsYHtDPY0CC5Sg3z4xrzb9B_SE_5Bhg/exec',
   mode: 'cloud',
   storage: 'cloud',
   connected: false
@@ -3877,8 +3880,8 @@ function lcMonthlyGuide(item,pix,code){
  const nav=sidebar.querySelector('nav');
  const groups=[
    ['Operação',[['homeBtn','M3 10l9-7 9 7v11H3zM9 21v-8h6v8'],['catalogBtn','M3 7h18v13H3zM3 9l3-5h12l3 5M9 12h6'],['salesBtn','M4 4v16h16M7 14l4-4 4 2 4-6'],['registerBtn','M3 8h18v11H3zM3 11h18M15 15h3'],['deliveryBtn','M3 7h18v14H3zM8 7V5a4 4 0 0 1 8 0v2']]],
-   ['Financeiro',[['fiadosBtn','M4 6h16v12H4zM8 6v12M12 12h5'],['mensaisBtn','M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h2m4 0h2']]],
-   ['Documentos',[['budgetBtn','M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7'],['avulsoReceiptBtn','M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8m-8 4h4']]],
+   ['Financeiro',[['priceManageBtn','M4 5h16v14H4zM8 9h8M8 15h8'],['financeDashBtn','M4 4v16h16M8 15v-4M12 15V7M16 15v-6'],['fiadosBtn','M4 6h16v12H4zM8 6v12M12 12h5'],['mensaisBtn','M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h2m4 0h2']]],
+   ['Retornáveis',[['returnsBtn','M10 2h4v5l3 4v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9l3-4zM10 4h4M7 13h10M7 18h10']]],['Documentos',[['budgetBtn','M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7'],['avulsoReceiptBtn','M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8m-8 4h4']]],
    ['Configurações',[['storeBtn','M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8'],['pixBtn','M12 3l9 9-9 9-9-9zM8 12l4-4 4 4-4 4z']]]
  ];
  const assigned=new Set(groups.flatMap(group=>group[1].map(item=>item[0])));
