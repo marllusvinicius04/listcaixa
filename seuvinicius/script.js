@@ -1807,8 +1807,13 @@ function stockResult(mode,base,qty,size){
  if(!Number.isSafeInteger(qty)||qty<0||!Number.isSafeInteger(size)||size<1)throw Error('Informe quantidades inteiras válidas.');
  return (mode==='add'?base:0)+qty*size;
 }
+let catalogDraft=null,catalogBase='',catalogChanged=new Set(),catalogRemoved=new Set(),catalogSaving=false;
+const catalogWorking=()=>catalogDraft||state.catalog;
+function refreshCatalogBatch(){ $('catalogBatchCount').textContent=catalogChanged.size+' registro(s) pendente(s)'; $('catalogBatchSave').disabled=!catalogDraft||catalogSaving; }
+$('catalogBatchSave').onclick=async()=>{if(!catalogDraft||catalogSaving)return;const error=$('catalogDialog').querySelector('.error');try{if(!window.LC_CLOUD_READY)throw Error('Conecte o sistema antes de salvar.');if(JSON.stringify(state.catalog)!==catalogBase)throw Error('O estoque mudou desde o início da edição. Descarte o lote e revise os saldos.');catalogSaving=true;refreshCatalogBatch();update({catalog:catalogDraft},[...catalogRemoved]);await window.lcDeliveryFlush();if(!window.LC_CLOUD_READY)throw Error('Salvamento não confirmado. Reconecte e confira os registros.');catalogDraft=null;catalogChanged.clear();catalogRemoved.clear();catalogBase=JSON.stringify(state.catalog);resetProduct();renderCatalog();render();status('Todas as alterações foram salvas.');error.textContent='';}catch(e){error.textContent=e.message;}finally{catalogSaving=false;refreshCatalogBatch();}};
+$('catalogBatchDiscard').onclick=()=>{if(catalogSaving)return;if(catalogDraft&&!confirm('Descartar alterações pendentes?'))return;catalogDraft=null;catalogChanged.clear();catalogRemoved.clear();catalogBase=JSON.stringify(state.catalog);resetProduct();renderCatalog();refreshCatalogBatch();};
 function packagePreview(){
- const f=$('catalogForm').elements, mode=f.stockMode.value, kind=f.packKind.value, n=kind==='Unidade'?1:Number(f.packSize.value), q=Number(f.packQty.value), base=state.catalog.find(p=>p.id===editing)?.stock??0;
+ const f=$('catalogForm').elements, mode=f.stockMode.value, kind=f.packKind.value, n=kind==='Unidade'?1:Number(f.packSize.value), q=Number(f.packQty.value), base=catalogWorking().find(p=>p.id===editing)?.stock??0;
  const plural={Unidade:'unidades',Fardo:'fardos',Caixa:'caixas',Engradado:'engradados'}[kind];
  $('packControls').hidden=mode==='keep';
  for(const k of ['packKind','packQty','packSize','packCost'])f[k].disabled=mode==='keep'||(k==='packSize'&&kind==='Unidade')||(k==='packCost'&&mode==='replace'&&!!editing);
@@ -1818,17 +1823,17 @@ function packagePreview(){
 }
 function packageLoad(product){ $('economyProduct').checked=!!product?.economyEnabled;const f=$('catalogForm').elements; $('stockModeWrap').hidden=!product; f.stockMode.value=product?'keep':'replace'; f.packKind.value='Unidade';f.packQty.value='0';f.packSize.value='1';f.packCost.value='';packagePreview();}
 $('catalogForm').addEventListener('input',packagePreview);
-$('catalogForm').elements.packKind.addEventListener('change',()=>{const f=$('catalogForm').elements,k=f.packKind.value;f.packSize.value=k==='Unidade'?1:(state.catalog.find(p=>p.id===editing)?.packages?.[k]||'');packagePreview();});
+$('catalogForm').elements.packKind.addEventListener('change',()=>{const f=$('catalogForm').elements,k=f.packKind.value;f.packSize.value=k==='Unidade'?1:(catalogWorking().find(p=>p.id===editing)?.packages?.[k]||'');packagePreview();});
 function resetProduct(){
  variantDraft=[];drawVariants();
  editing=null;
  $('catalogForm').reset(); packageLoad(null);
- $('saveProduct').textContent='Cadastrar produto';
+ $('saveProduct').textContent='Adicionar à lista';
  $('resetProduct').hidden=true;
  $('catalogDialog').querySelector('.error').textContent='';
 }
 function removeCatalogProduct(product){
- const affected=state.catalog.filter(item=>item.id===product.id || item.parentId===product.id);
+ const affected=catalogWorking().filter(item=>item.id===product.id || item.parentId===product.id);
  const ids=new Set(affected.map(item=>item.id));
  const error=$('catalogDialog').querySelector('.error');
  error.textContent='';
@@ -1840,7 +1845,7 @@ function removeCatalogProduct(product){
  const question='Remover “'+product.name+'” do estoque'+(variants?' junto com '+variants+(variants===1?' variante':' variantes'):'')+'? O cadastro será excluído em definitivo.';
  if(!confirm(question)) return;
  try {
-   update({catalog:state.catalog.filter(item=>!ids.has(item.id))},[...ids]);
+   catalogDraft=catalogWorking().filter(item=>!ids.has(item.id)); for(const id of ids){catalogChanged.add(id);if(state.catalog.some(p=>p.id===id))catalogRemoved.add(id);} refreshCatalogBatch();
    if(ids.has(editing)) resetProduct();
    renderCatalog();
    render();
@@ -1850,10 +1855,10 @@ function removeCatalogProduct(product){
  }
 }
 function renderCatalog(){
- $('lcSuppliers').replaceChildren(...[...new Set(state.catalog.map(p=>p.supplier).filter(Boolean))].sort().map(n=>new Option(n,n)));
- $('catalogList').replaceChildren(...state.catalog.filter(product=>filterProducts($('catalogSearch').value).includes(product)||norm(product.supplier||'').includes(norm($('catalogSearch').value))).map(product=>{
+ $('lcSuppliers').replaceChildren(...[...new Set(catalogWorking().map(p=>p.supplier).filter(Boolean))].sort().map(n=>new Option(n,n)));
+ $('catalogList').replaceChildren(...catalogWorking().filter(product=>norm(product.name+' '+product.sku+' '+product.barcode).includes(norm($('catalogSearch').value))||norm(product.supplier||'').includes(norm($('catalogSearch').value))).map(product=>{
    const row=node('div',undefined,'row');
-   const label=node('div',product.name);
+   const label=node('div',product.name); if(catalogChanged.has(product.id))label.append(node('small','Alteração pendente','batch-pending'));
    if(product.supplier)label.append(node('div','Fornecedor: '+product.supplier,'hint'));
    label.append(node('div',product.sku+' · '+money(product.cents)+' · '+product.stock+' em estoque','hint')); for(const [k,n] of Object.entries(product.packages||{}))if(n>0)label.append(node('div',Math.floor(product.stock/n)+' '+k.toLowerCase()+'(s) equivalentes + '+product.stock%n+' avulsas','hint'));
    const actions=node('div',undefined,'lc-catalog-actions');
@@ -1866,9 +1871,9 @@ function renderCatalog(){
      fields.barcode.value=product.barcode;
      fields.price.value=decimal(product.cents);
      fields.stock.value=product.stock; packageLoad(product);
-     $('saveProduct').textContent='Salvar alterações';
+     $('saveProduct').textContent='Aplicar edição à lista';
      $('resetProduct').hidden=false;
-     variantDraft=state.catalog.filter(v=>v.parentId===product.id).map(v=>({id:v.id,name:v.variantName??v.name.slice(product.name.length).trim(),sku:v.sku,price:decimal(v.cents),stock:String(v.stock)}));
+     variantDraft=catalogWorking().filter(v=>v.parentId===product.id).map(v=>({id:v.id,name:v.variantName??v.name.slice(product.name.length).trim(),sku:v.sku,price:decimal(v.cents),stock:String(v.stock)}));
      drawVariants();fields.product.focus();
    }));
    const remove=button('Remover',()=>removeCatalogProduct(product),'danger');
@@ -1879,37 +1884,37 @@ function renderCatalog(){
  }));
  if(!$('catalogList').children.length) $('catalogList').append(node('p','Nenhum produto encontrado.'));
 }
-$('catalogBtn').onclick=()=>{resetProduct(); $('catalogSearch').value=''; renderCatalog(); show('catalogDialog');};
+$('catalogBtn').onclick=()=>{if(!catalogDraft)catalogBase=JSON.stringify(state.catalog);resetProduct();refreshCatalogBatch(); $('catalogSearch').value=''; renderCatalog(); show('catalogDialog');};
 $('catalogSearch').oninput=renderCatalog;
 $('resetProduct').onclick=resetProduct;
 form('catalogForm',values=>{
- const product={...(state.catalog.find(x=>x.id===editing)||{}),id:editing??newId(),name:values.product.trim(),supplier:values.supplier.trim(),sku:values.sku.trim(),barcode:values.barcode.trim(),cents:requireAmount(values.price,true),stock:Number(values.stock)};
+ const product={...(catalogWorking().find(x=>x.id===editing)||{}),id:editing??newId(),name:values.product.trim(),supplier:values.supplier.trim(),sku:values.sku.trim(),barcode:values.barcode.trim(),cents:requireAmount(values.price,true),stock:Number(values.stock)};
  product.economyEnabled=$('economyProduct').checked;
  const mode=editing?values.stockMode:'replace', kind=values.packKind||'Unidade', qty=Number(values.packQty||0), size=kind==='Unidade'?1:Number(values.packSize);
- const base=state.catalog.find(x=>x.id===editing)?.stock??0;
+ const base=catalogWorking().find(x=>x.id===editing)?.stock??0;
  product.stock=stockResult(mode,base,qty,size);
  product.packages={...(product.packages||{})};
  if(mode!=='keep'&&kind!=='Unidade'&&qty)product.packages[kind]=size;
  const added=qty*size;
  if(mode!=='keep'&&added&&values.packCost){const cost=requireAmount(values.packCost,true);if(mode==='add'&&base>0&&!(product.cost>0))throw Error('Cadastre o custo do estoque anterior na Gestão de preços antes de calcular o custo médio.');product.cost=Math.round(mode==='add'?(base*(product.cost||0)+qty*cost)/(base+added):cost/size);}
  if(mode!=='keep'&&(added||mode==='replace'))product.packageEntries=[...(product.packageEntries||[]),{date:new Date().toISOString(),kind,qty,size,units:added,operation:mode,previousStock:base,finalStock:product.stock,cost:values.packCost?requireAmount(values.packCost,true):null,supplier:product.supplier}].slice(-30);
- const variants=variantDraft.map(v=>({...(state.catalog.find(x=>x.id===v.id)||{}),id:v.id??newId(),parentId:product.id,variantName:String(v.name).trim(),name:product.name+' — '+String(v.name).trim(),sku:String(v.sku).trim(),barcode:'',cents:requireAmount(String(v.price),true),stock:Number(v.stock)}));
+ const variants=variantDraft.map(v=>({...(catalogWorking().find(x=>x.id===v.id)||{}),id:v.id??newId(),parentId:product.id,variantName:String(v.name).trim(),name:product.name+' — '+String(v.name).trim(),sku:String(v.sku).trim(),barcode:'',cents:requireAmount(String(v.price),true),stock:Number(v.stock)}));
  if(variants.some(v=>!v.variantName||!v.sku||!Number.isInteger(v.stock)||v.stock<0||v.stock>999999))throw new Error('Informe o nome, o código, o preço e a quantidade em estoque de cada variante.');
  if(!product.name || !product.sku) throw new Error('Informe o nome e o código interno.');
  if(!Number.isInteger(product.stock) || product.stock<0 || product.stock>999999) throw new Error('Informe a quantidade em estoque em unidades inteiras.');
  const codes=[norm(product.sku),product.barcode].filter(Boolean);
- const duplicate=state.catalog.some(other=>other.id!==editing && codes.some(code=>code===norm(other.sku)||code===other.barcode));
+ const duplicate=catalogWorking().some(other=>other.id!==editing && codes.some(code=>code===norm(other.sku)||code===other.barcode));
  if(duplicate) throw new Error('Este código já está vinculado a outro produto.');
  const allCodes=[norm(product.sku),...variants.map(v=>norm(v.sku))];
  if(new Set(allCodes).size!==allCodes.length)throw new Error('Os SKUs das variantes devem ser diferentes entre si e do produto principal.');
- if(variants.some(v=>state.catalog.some(other=>other.id!==v.id&&other.id!==product.id&&norm(other.sku)===norm(v.sku))))throw new Error('SKU de variante já cadastrado em outro produto.');
+ if(variants.some(v=>catalogWorking().some(other=>other.id!==v.id&&other.id!==product.id&&norm(other.sku)===norm(v.sku))))throw new Error('SKU de variante já cadastrado em outro produto.');
  if(variants.some(v=>v.stock<(state.cart.find(item=>item.id===v.id)?.qty??0)))throw new Error('O estoque informado para a variante é menor que a quantidade na venda atual.');
  if(product.stock<(state.cart.find(item=>item.id===editing)?.qty??0)) throw new Error('O estoque informado é menor que a quantidade na venda atual.');
- const prior=state.catalog.filter(other=>other.parentId===product.id);
+ const prior=catalogWorking().filter(other=>other.parentId===product.id);
  if(prior.some(v=>!variants.some(n=>n.id===v.id)&&state.cart.some(item=>item.id===v.id)))throw new Error('Retire da venda as variantes que deseja excluir.');
- const remaining=state.catalog.filter(other=>other.id!==product.id&&other.parentId!==product.id);
- update({catalog:[...remaining,product,...variants]});
- resetProduct(); renderCatalog(); render(); status('Produto salvo.');
+ const remaining=catalogWorking().filter(other=>other.id!==product.id&&other.parentId!==product.id);
+ catalogDraft=[...remaining,product,...variants]; catalogChanged.add(product.id); refreshCatalogBatch();
+ resetProduct(); renderCatalog(); render(); status('Produto preparado. Salve todas as alterações para confirmar.');
 });
 function normalizePixKey(input){
  const value=input.trim();

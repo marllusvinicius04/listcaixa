@@ -174,7 +174,7 @@ Awesome, nor vice versa. **Please do not use brand logos for any purpose except
 to represent the company, product, or service to which they refer.**
 
 -->
-<link rel="stylesheet" href="style.css?v=svb-economia-2">
+<link rel="stylesheet" href="style.css?v=svb-lote-1">
 
 
 
@@ -328,7 +328,7 @@ to represent the company, product, or service to which they refer.**
   <button class="primary" id="saveProduct">Cadastrar produto</button> <button type="button" id="resetProduct" hidden>Cancelar edição</button>
  </form>
  <p class="error" role="status"></p>
- <label>Filtrar catálogo<input id="catalogSearch" placeholder="Nome ou código"></label><div id="catalogList" class="list"></div>
+ <div class="catalog-batch"><span id="catalogBatchCount" role="status">0 registros pendentes</span><button type="button" id="catalogBatchDiscard">Descartar lote</button><button type="button" class="primary" id="catalogBatchSave" disabled>Salvar todas as alterações</button></div><label>Filtrar catálogo<input id="catalogSearch" placeholder="Nome ou código"></label><div id="catalogList" class="list"></div>
 </dialog>
 <dialog id="avulsoReceiptDialog" aria-labelledby="avulsoReceiptTitle">
  <div class="row"><h2 id="avulsoReceiptTitle">Emitir recibo</h2><button type="button" data-close>Fechar</button></div>
@@ -549,6 +549,6 @@ to represent the company, product, or service to which they refer.**
 </dialog>
 
 
-<dialog id="deliveryDialog"><div class="row"><h2>Catálogo • Seu Vinícius</h2><button onclick="this.closest('dialog').close()">Fechar</button></div><div id="deliveryTabs"><button data-dtab="overview">Visão geral</button><button data-dtab="orders">Vendas e pedidos</button><button data-dtab="products">Produtos</button><button data-dtab="categories">Categorias</button><button data-dtab="settings">Configurações</button></div><p id="deliveryStatus"></p><div id="deliveryContent"></div></dialog><script src="script.js?v=svb-economia-2"></script><script src="delivery.js"></script>
+<dialog id="deliveryDialog"><div class="row"><h2>Catálogo • Seu Vinícius</h2><button onclick="this.closest('dialog').close()">Fechar</button></div><div id="deliveryTabs"><button data-dtab="overview">Visão geral</button><button data-dtab="orders">Vendas e pedidos</button><button data-dtab="products">Produtos</button><button data-dtab="categories">Categorias</button><button data-dtab="settings">Configurações</button></div><p id="deliveryStatus"></p><div id="deliveryContent"></div></dialog><script src="script.js?v=svb-lote-1"></script><script src="delivery.js"></script>
 <script src="finance.js?v=svb-economia-1"></script><script src="club.js?v=svb-economia-1"></script></body>
 </html>
