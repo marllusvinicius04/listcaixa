@@ -1,5 +1,1 @@
 Seu Vinícius Bebidas — atualização visual. Substitua os arquivos da pasta ListCaixa no GitHub, incluindo logo.png e ícones. Não altere Apps Script, planilha ou catálogo público. URL preservada. Teste visual e operacional no navegador antes de produção.
-
-Atualização visual Tech: substitua index.html e style.css. API e scripts preservados.
-
-Correção de rolagem: listas independentes, altura mínima de 340px no desktop e rolagem da área principal em janelas baixas. Substitua style.css.

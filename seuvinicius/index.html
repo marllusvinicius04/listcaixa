@@ -174,7 +174,7 @@ Awesome, nor vice versa. **Please do not use brand logos for any purpose except
 to represent the company, product, or service to which they refer.**
 
 -->
-<link rel="stylesheet" href="style.css?v=svb-pack-2">
+<link rel="stylesheet" href="style.css?v=svb-pro-3">
 
 
 
@@ -182,7 +182,7 @@ to represent the company, product, or service to which they refer.**
 <style id="lcReceiptPaper"></style>
 
 
-</head>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"></head>
 <body>
 <header>
  <div class="brand"><img src="./logo.png" alt="ListCaixa"><span id="lcHeaderCompany" class="lc-header-company"></span></div>
@@ -218,10 +218,10 @@ to represent the company, product, or service to which they refer.**
   </section>
   <div class="summary">
    <div><strong id="units">0 itens</strong><br><small id="subtotal"></small></div>
-   <div class="row"><strong>Total da venda</strong><strong class="total" id="total">R$ 0,00</strong></div>
+   <div class="row"><strong>Total da venda</strong><strong class="total" id="total">R$ 0,00</strong></div><button class="primary" id="checkoutBtn">Finalizar venda · F4</button>
   </div>
   <div class="actions" aria-label="Operações da venda">
-   <button id="manualBtn" type="button">Item avulso ou serviço</button><button id="clearBtn">Limpar venda</button><button id="discountBtn">Desconto</button><button id="priceLookup">Consultar preço</button><button id="lastReceipt">Último comprovante</button><button id="dayReportBtn">Relatório diário</button><button class="primary" id="checkoutBtn">Finalizar venda · F4</button>
+   <button id="manualBtn" type="button">Item avulso ou serviço</button><button id="clearBtn">Limpar venda</button><button id="discountBtn">Desconto</button><button id="priceLookup">Consultar preço</button><button id="lastReceipt">Último comprovante</button><button id="dayReportBtn">Relatório diário</button>
   </div>
  </div>
  <p id="status" class="status" role="status"></p>
@@ -511,7 +511,7 @@ to represent the company, product, or service to which they refer.**
 
 
 
-<dialog id="budgetDialog"><div class="row"><h2>Orçamentos · Seu Vinícius Bebidas</h2><button type="button" id="budgetClose">Fechar ×</button></div><p>Emita orçamentos em PDF para pessoas físicas ou empresas.</p><form id="budgetForm"><div class="budget-grid"><label>Destinatário<input id="budgetClient" required maxlength="120" placeholder="Nome do cliente ou razão social"></label><label>CPF / CNPJ (opcional)<input id="budgetDoc" maxlength="30"></label><label>Telefone / WhatsApp (opcional)<input id="budgetPhone" maxlength="40"></label><label>Validade do orçamento<input id="budgetValidity" type="date" required></label><label>Responsável (opcional)<input id="budgetContact" maxlength="90"></label><label>Condições de pagamento<input id="budgetPayment" maxlength="140" placeholder="Ex.: Pix ou cartão em até 6x"></label></div><h3>Produtos e serviços</h3><p class="hint">Informe a descrição, a quantidade e o valor unitário de cada item.</p><div id="budgetLines"></div><button type="button" id="budgetAdd">+ Adicionar item</button><div class="budget-summary" id="budgetTotal">Total: R$ 0,00</div><label>Observações e detalhes do serviço<textarea id="budgetNotes" maxlength="1200" placeholder="Garantia, prazo de entrega, descrição do reparo..."></textarea></label><p class="error" id="budgetError"></p><div class="budget-actions"><button type="button" id="budgetClear">Limpar</button><button type="submit" class="primary">Baixar orçamento em PDF</button></div></form></dialog>
+<dialog id="budgetDialog"><div class="row"><h2>Orçamentos · Seu Vinícius Bebidas</h2><button type="button" id="budgetClose">Fechar ×</button></div><p>Emita orçamentos em PDF para pessoas físicas ou empresas.</p><form id="budgetForm"><div class="budget-grid"><label>Destinatário<input id="budgetClient" required maxlength="120" placeholder="Nome do cliente ou razão social"></label><label>CPF / CNPJ (opcional)<input id="budgetDoc" maxlength="30"></label><label>Telefone / WhatsApp (opcional)<input id="budgetPhone" maxlength="40"></label><label>Validade do orçamento<input id="budgetValidity" type="date" required></label><label>Responsável (opcional)<input id="budgetContact" maxlength="90"></label><label>Condições de pagamento<input id="budgetPayment" maxlength="140" placeholder="Ex.: Pix ou cartão em até 6x"></label></div><h3>Produtos e serviços</h3><p class="hint">Informe a descrição, a quantidade e o valor unitário de cada item.</p><div id="budgetLines"></div><button type="button" id="budgetStock">Adicionar item do estoque</button> <button type="button" id="budgetAdd">Adicionar outro produto / serviço</button><div id="budgetSearch" hidden></div><div class="budget-summary" id="budgetTotal">Total: R$ 0,00</div><label>Observações e detalhes do serviço<textarea id="budgetNotes" maxlength="1200" placeholder="Garantia, prazo de entrega, descrição do reparo..."></textarea></label><p class="error" id="budgetError"></p><div class="budget-actions"><button type="button" id="budgetClear">Limpar</button><button type="submit" class="primary">Baixar orçamento em PDF</button></div></form></dialog>
 
 
 <div id="lcCloudGate">
@@ -549,6 +549,6 @@ to represent the company, product, or service to which they refer.**
 </dialog>
 
 
-<dialog id="deliveryDialog"><div class="row"><h2>Catálogo • Seu Vinícius</h2><button onclick="this.closest('dialog').close()">Fechar</button></div><div id="deliveryTabs"><button data-dtab="overview">Visão geral</button><button data-dtab="orders">Vendas e pedidos</button><button data-dtab="products">Produtos</button><button data-dtab="categories">Categorias</button><button data-dtab="settings">Configurações</button></div><p id="deliveryStatus"></p><div id="deliveryContent"></div></dialog><script src="script.js?v=svb-pack-2"></script><script src="delivery.js"></script>
-<script src="finance.js?v=svb-pack-2"></script><script src="club.js?v=svb-pack-2"></script></body>
+<dialog id="deliveryDialog"><div class="row"><h2>Catálogo • Seu Vinícius</h2><button onclick="this.closest('dialog').close()">Fechar</button></div><div id="deliveryTabs"><button data-dtab="overview">Visão geral</button><button data-dtab="orders">Vendas e pedidos</button><button data-dtab="products">Produtos</button><button data-dtab="categories">Categorias</button><button data-dtab="settings">Configurações</button></div><p id="deliveryStatus"></p><div id="deliveryContent"></div></dialog><script src="script.js?v=svb-pro-3"></script><script src="delivery.js"></script>
+<script src="finance.js?v=svb-pro-3"></script><script src="club.js?v=svb-pro-3"></script></body>
 </html>
