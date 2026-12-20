@@ -2400,7 +2400,10 @@ function lookup(){
    const row=node('div',undefined,'row');
    const label=node('strong',product.name);
    label.append(node('div',product.sku+' · '+product.stock+' em estoque','hint'));
-   row.append(label,node('strong',money(product.cents)));
+   const details=node('div',undefined,'lc-lookup-details');
+   if(product.deliveryImage){const img=node('img',undefined,'lc-product-thumb');img.src=product.deliveryImage;img.alt=product.name;img.loading='lazy';img.onerror=()=>img.remove();details.append(img);}
+   details.append(label);
+   row.append(details,node('strong',money(product.cents),'lc-lookup-price'));
    return row;
  }));
  if(query&&!rows.length) $('lookupResults').append(node('p','Nenhum produto encontrado.'));

@@ -537,3 +537,5 @@ header .brand img {width:105px;height:auto;max-height:28px;flex:none;object-fit:
 .lc-order-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.lc-order-actions button{flex:1;min-width:100px}.lc-order-actions button:first-child{background:#321b59;color:white}.lc-delivery-success{color:#167344!important;background:#e8f7ee!important;border-color:#a9d8bb!important}.lc-online-confirm{max-width:440px}.lc-online-confirm select{width:100%}
 
 .lc-batch-heading{display:flex;flex-wrap:wrap;align-items:center;gap:10px;position:sticky;top:0;z-index:3;background:var(--panel,#fff);padding:10px 0}.lc-batch-heading button{margin-left:auto}.lc-batch-heading button:disabled{opacity:.65}
+
+.lc-lookup-details{display:flex;align-items:center;gap:8px;min-width:0;flex:1}.lc-lookup-details strong{overflow-wrap:anywhere}.lc-lookup-details .lc-product-thumb{margin:0}.lc-lookup-price{white-space:nowrap;flex:none}
