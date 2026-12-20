@@ -174,7 +174,7 @@ Awesome, nor vice versa. **Please do not use brand logos for any purpose except
 to represent the company, product, or service to which they refer.**
 
 -->
-<link rel="stylesheet" href="style.css?v=svb-pro-3">
+<link rel="stylesheet" href="style.css?v=svb-economia-1">
 
 
 
@@ -217,7 +217,7 @@ to represent the company, product, or service to which they refer.**
    </div>
   </section>
   <div class="summary">
-   <div><strong id="units">0 itens</strong><br><small id="subtotal"></small></div>
+   <div><strong id="units">0 itens</strong><br><small id="subtotal"></small><small id="economyTotal" class="economy-label"></small></div>
    <div class="row"><strong>Total da venda</strong><strong class="total" id="total">R$ 0,00</strong></div><button class="primary" id="checkoutBtn">Finalizar venda · F4</button>
   </div>
   <div class="actions" aria-label="Operações da venda">
@@ -320,7 +320,7 @@ to represent the company, product, or service to which they refer.**
    <label>Preço unitário (R$)<input name="price" inputmode="decimal" required></label>
    <input name="stock" type="hidden" value="0">
   </div>
-  <section class="sv-pack"><h3>Controle de estoque</h3><p id="packBase" class="hint"></p><label id="stockModeWrap" hidden>Operação de estoque<select name="stockMode"><option value="keep">Manter estoque atual</option><option value="replace">Substituir estoque</option><option value="add">Adicionar estoque</option></select></label><div id="packControls"><label>Tipo de embalagem<select name="packKind"><option>Unidade</option><option>Fardo</option><option>Caixa</option><option>Engradado</option></select></label><div class="fields"><label><span id="packQtyLabel">Quantidade de unidades</span><input name="packQty" type="number" min="0" step="1" value="0" required></label><label id="packSizeWrap" hidden><span id="packSizeLabel">Unidades por embalagem</span><input name="packSize" type="number" min="1" step="1" value="1"></label><label><span id="packCostLabel">Custo por unidade (opcional)</span><input name="packCost" inputmode="decimal"></label></div></div><div id="packPreview" role="status"></div></section>
+  <label class="economy-check"><input type="checkbox" id="economyProduct"> Ativar economia neste produto (deixe desmarcado para embalagens de preço fixo)</label><section class="sv-pack"><h3>Controle de estoque</h3><p id="packBase" class="hint"></p><label id="stockModeWrap" hidden>Operação de estoque<select name="stockMode"><option value="keep">Manter estoque atual</option><option value="replace">Substituir estoque</option><option value="add">Adicionar estoque</option></select></label><div id="packControls"><label>Tipo de embalagem<select name="packKind"><option>Unidade</option><option>Fardo</option><option>Caixa</option><option>Engradado</option></select></label><div class="fields"><label><span id="packQtyLabel">Quantidade de unidades</span><input name="packQty" type="number" min="0" step="1" value="0" required></label><label id="packSizeWrap" hidden><span id="packSizeLabel">Unidades por embalagem</span><input name="packSize" type="number" min="1" step="1" value="1"></label><label><span id="packCostLabel">Custo por unidade (opcional)</span><input name="packCost" inputmode="decimal"></label></div></div><div id="packPreview" role="status"></div></section>
   <div class="lc-variants">
    <label class="lc-toggle"><input id="hasVariants" type="checkbox"> Este produto possui variantes (tamanho, cor, sabor etc.)</label>
    <div id="variantArea" hidden><div class="row"><strong>Variantes do produto</strong><button type="button" id="addVariant">+ Adicionar variante</button></div><div id="variantRows"></div></div>
@@ -431,7 +431,7 @@ to represent the company, product, or service to which they refer.**
 </dialog>
 <dialog id="storeDialog">
  <div class="row"><h2>Editar empresa</h2><button data-close>Fechar</button></div>
- <form id="storeForm">
+ <form id="storeForm"><section class="economy-config"><h3>Economia Inteligente</h3><label class="economy-check"><input id="economyEnabled" type="checkbox" onchange="document.getElementById('economyFields').hidden=!this.checked"> Ativar economia automática</label><div id="economyFields" hidden><label>Quantidade mínima<input id="economyMin" type="number" min="1" value="5"></label><label>Markup sobre custo (%)<input id="economyRate" type="number" min="0" step="0.01" value="25"></label></div></section>
   <label>Nome da loja<input name="storeName" maxlength="80" required></label>
   <div class="fields">
    <label>CNPJ ou CPF (opcional)<input name="taxId" maxlength="25"></label>
@@ -550,5 +550,5 @@ to represent the company, product, or service to which they refer.**
 
 
 <dialog id="deliveryDialog"><div class="row"><h2>Catálogo • Seu Vinícius</h2><button onclick="this.closest('dialog').close()">Fechar</button></div><div id="deliveryTabs"><button data-dtab="overview">Visão geral</button><button data-dtab="orders">Vendas e pedidos</button><button data-dtab="products">Produtos</button><button data-dtab="categories">Categorias</button><button data-dtab="settings">Configurações</button></div><p id="deliveryStatus"></p><div id="deliveryContent"></div></dialog><script src="script.js?v=svb-stock-mode-1"></script><script src="delivery.js"></script>
-<script src="finance.js?v=svb-pro-3"></script><script src="club.js?v=svb-pro-3"></script></body>
+<script src="finance.js?v=svb-economia-1"></script><script src="club.js?v=svb-economia-1"></script></body>
 </html>
