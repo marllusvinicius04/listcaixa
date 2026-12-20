@@ -634,3 +634,65 @@ dialog main,dialog .club-body{margin-left:0!important;margin-right:0!important;m
 #quantityDialog #itemTotalCard.economy-preview{background:#ecfdf3!important;border:1px solid #86d5a3!important;color:#166534!important}#quantityDialog #itemTotalCard.economy-preview #itemTotal{color:#15803d!important}#quantityDialog #itemOriginal{display:block;color:#64748b;font-size:13px;margin-top:6px}#quantityDialog #itemSavings{display:block;color:#166534;font-weight:750;margin-top:6px;font-size:13px}#quantityDialog #itemOriginal[hidden],#quantityDialog #itemSavings[hidden]{display:none!important}
 
 .catalog-batch{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px;background:#f1f5fa;border:1px solid #d5dfed;border-radius:12px}.catalog-batch span{flex:1;min-width:130px}.batch-pending{display:block;color:#986600;font-weight:700}
+
+/* Gestão de estoque — lista, cadastro independente e giro. */
+dialog.stock-workspace[open]{width:min(1180px,calc(100vw - 24px))!important;height:calc(100dvh - 24px);max-height:calc(100dvh - 24px)!important;padding:0!important;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden!important;scrollbar-gutter:auto!important}
+.stock-head{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#08265e;color:#fff;padding:18px 24px;border-bottom:3px solid #ffd126;min-width:0}
+.stock-head h2{font-size:clamp(19px,2.5vw,26px);margin:0;color:white;line-height:1.15}
+.stock-head p{color:#d8e5ff;font-size:12px;margin:6px 0 0}
+.stock-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.stock-head-actions button{white-space:nowrap;background:#ffffff18;color:white;border:1px solid #ffffff40;border-radius:9px;padding:10px 13px}
+.stock-head-actions .primary,.catalog-batch .primary{background:#ffd126;color:#08265e;border-color:#ffd126}
+.stock-head-actions button:hover:not(:disabled){background:#ffffff30;color:white}.stock-head-actions .primary:hover:not(:disabled){background:#ffe36e;color:#08265e}
+.stock-body{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;padding:20px 24px 28px;scrollbar-gutter:stable}
+#catalogDialog .catalog-batch{position:sticky;top:0;bottom:auto;background:#fff;z-index:3;box-shadow:0 3px 12px #08265e08;margin-bottom:15px;padding:12px;border:1px solid #dce5f0}
+#catalogNotice{background:#edf8ef;border:1px solid #c5e7ce;color:#17653a;padding:10px 14px;border-radius:10px;font-weight:650}
+.stock-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:8px 0 16px}
+.stock-filters label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#53667e;font-size:12px;font-weight:700;margin:0}
+.stock-filters input,.stock-filters select{width:100%;min-width:0;margin:0;background:#fff;border:1px solid #dce5f0;border-radius:10px;padding:10px}
+#catalogList,#stockRows{display:grid;gap:9px}
+.stock-list-row,.stock-detail-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.2fr) auto;align-items:center;gap:14px;padding:14px;background:white;border:1px solid #dce5f0;border-radius:13px;min-width:0}
+.stock-detail-row{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr)}
+.stock-identity,.stock-top-id{display:flex;align-items:center;gap:12px;min-width:0}
+.stock-identity-text,.stock-top-id>div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.stock-photo{width:52px;height:60px;flex:none;background:#f1f5fb;border:1px solid #e2e8f0;border-radius:10px;display:grid;place-items:center;color:#647b9d;overflow:hidden}
+.stock-photo img{width:100%;height:100%;object-fit:contain;display:block}
+.stock-photo i{font-size:20px}
+.stock-cell{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;overflow-wrap:anywhere}
+.stock-cell small,.stock-top-card small,.stock-identity-text small{font-size:11px;color:#64748b;line-height:1.35}
+.stock-cell strong{font-size:15px;color:#08265e}.stock-cell .stock-zero{color:#b42318}
+#catalogList .lc-catalog-actions{justify-content:flex-end;gap:6px}#catalogList .lc-catalog-actions button,.stock-detail-row button{font-size:12px;padding:8px 10px;border:1px solid #dbe5f1;background:#f4f7fc;color:#08265e;border-radius:8px}
+#catalogList .lc-catalog-actions button.danger{color:#a12823;background:#fff5f4;border-color:#f8d3ce}
+#catalogEditor{width:min(760px,calc(100vw - 24px))!important}
+#catalogEditor #catalogForm{display:block;min-width:0}
+#catalogEditor #saveProduct,#catalogEditor #resetProduct{margin-top:10px}
+.stock-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:4px 0 24px}
+.stock-metric{display:flex;flex-direction:column;gap:8px;border:1px solid #dde7f3;border-radius:14px;background:white;padding:18px;min-width:0}
+.stock-metric small{color:#64748b;font-size:12px;font-weight:600}
+.stock-metric strong{font-size:clamp(18px,2.3vw,27px);color:#08265e;overflow-wrap:anywhere}
+.stock-metric:first-child{background:#08265e;border-color:#08265e}.stock-metric:first-child small{color:#dbe8ff}.stock-metric:first-child strong{color:#ffd126}
+.stock-metric:nth-child(3) strong{color:#b42318}
+.stock-section-title{font-size:20px;color:#08265e;margin:25px 0 8px}
+.stock-rank-hint{margin:0 0 12px}
+.stock-top{display:grid;grid-template-columns:repeat( auto-fit,minmax(min(100%,175px),1fr));gap:12px}
+.stock-top-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:9px;border:1px solid #dce5f0;background:white;border-radius:14px;padding:14px}
+.stock-top-card .stock-photo{width:42px;height:48px}.stock-top-value{font-size:18px;color:#08265e}
+.stock-badge{display:inline-flex;max-width:100%;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:750;line-height:1.3;overflow-wrap:anywhere}
+.stock-badge.urgent{background:#fee8e7;color:#a51e18}.stock-badge.soon{background:#fff1cf;color:#865700}.stock-badge.ok{background:#e1f5e9;color:#14643a}.stock-badge.none{background:#edf1f7;color:#52647e}
+.stock-top-card progress,.stock-detail-row progress{width:100%;height:8px;border:0;border-radius:10px;overflow:hidden;background:#e7edf6;accent-color:#2462bb}
+.stock-top-card progress::-webkit-progress-bar,.stock-detail-row progress::-webkit-progress-bar{background:#e7edf6;border-radius:10px}
+.stock-top-card progress::-webkit-progress-value,.stock-detail-row progress::-webkit-progress-value{background:#2462bb;border-radius:10px}
+.stock-empty{padding:20px;text-align:center;background:white;border:1px dashed #dce5f0;border-radius:12px;color:#64748b}
+.stock-note{background:#edf3fb;padding:13px;border-radius:9px;margin-top:18px}
+@media(max-width:800px){
+ dialog.stock-workspace[open]{width:100vw!important;max-width:100vw!important;height:100dvh;max-height:100dvh!important;border-radius:0!important}
+ .stock-head{padding:13px 14px;flex-wrap:wrap}.stock-head-actions{margin-left:auto}.stock-head-actions button{font-size:12px;padding:8px 10px}
+ .stock-body{padding:14px;scrollbar-gutter:auto}
+ .stock-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stock-metric{padding:12px}
+ .stock-list-row,.stock-detail-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:12px}
+ .stock-identity{grid-column:1/-1}.stock-detail-row .stock-cell:last-child{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}
+ #catalogList .lc-catalog-actions{grid-column:1/-1;justify-content:flex-end}
+ .stock-top{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stock-top-card{padding:10px}.stock-top-id{gap:7px}.stock-top-id strong{font-size:12px}
+ #catalogDialog .catalog-batch{position:static}
+}
+@media(max-width:370px){.stock-top{grid-template-columns:minmax(0,1fr)}.stock-head-actions{margin-left:0}.stock-body{padding:10px}}

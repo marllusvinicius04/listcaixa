@@ -174,7 +174,7 @@ Awesome, nor vice versa. **Please do not use brand logos for any purpose except
 to represent the company, product, or service to which they refer.**
 
 -->
-<link rel="stylesheet" href="style.css?v=svb-lote-1">
+<link rel="stylesheet" href="style.css?v=svb-estoque-2">
 
 
 
@@ -187,7 +187,7 @@ to represent the company, product, or service to which they refer.**
 <header>
  <div class="brand"><img src="./logo.png" alt="ListCaixa"><span id="lcHeaderCompany" class="lc-header-company"></span></div>
  <details class="menuWrap" id="mainMenu"><summary><span class="menuIcon" aria-hidden="true">&#xf0c9;</span>Menu do caixa<span class="menuIcon menuCaret" aria-hidden="true">&#xf107;</span></summary>
- <nav aria-label="Menu do PDV"><button id="clubBtn">Cadastrados</button><button id="generatePixBtn">QR Code rápido</button><button id="priceManageBtn">Gestão de preços</button><button id="financeDashBtn">Dashboard financeiro</button><button id="returnsBtn">Controle de cascos</button><button id="homeBtn">Início</button><button id="deliveryBtn">Catálogo</button><button id="catalogBtn"><span class="menuIcon" aria-hidden="true">&#xf468;</span>Produtos e estoque</button><button id="salesBtn"><span class="menuIcon" aria-hidden="true">&#xf201;</span>Vendas</button><button id="registerBtn"><span class="menuIcon" aria-hidden="true">&#xf788;</span>Caixa</button><button id="storeBtn"><span class="menuIcon" aria-hidden="true">&#xf543;</span>Editar empresa</button><button id="pixBtn"><span class="menuIcon" aria-hidden="true">&#xf029;</span>Configurar Pix</button><button id="couponBtn"><span class="menuIcon" aria-hidden="true">&#xf3ff;</span>Cadastrar cupom</button></nav></details>
+ <nav aria-label="Menu do PDV"><button id="clubBtn">Cadastrados</button><button id="generatePixBtn">QR Code rápido</button><button id="priceManageBtn">Gestão de preços</button><button id="financeDashBtn">Dashboard financeiro</button><button id="returnsBtn">Controle de cascos</button><button id="homeBtn">Início</button><button id="deliveryBtn">Catálogo</button><button id="catalogBtn"><span class="menuIcon" aria-hidden="true">&#xf468;</span>Produtos e estoque</button><button id="stockControlBtn">Controle de estoque</button><button id="salesBtn"><span class="menuIcon" aria-hidden="true">&#xf201;</span>Vendas</button><button id="registerBtn"><span class="menuIcon" aria-hidden="true">&#xf788;</span>Caixa</button><button id="storeBtn"><span class="menuIcon" aria-hidden="true">&#xf543;</span>Editar empresa</button><button id="pixBtn"><span class="menuIcon" aria-hidden="true">&#xf029;</span>Configurar Pix</button><button id="couponBtn"><span class="menuIcon" aria-hidden="true">&#xf3ff;</span>Cadastrar cupom</button></nav></details>
  <button id="accountSettings" type="button" aria-label="Configurações da conta" title="Configurações da conta">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3h3.4l.6 2.4 1.5.9 2.4-.7 1.7 2.9-1.8 1.7v1.7l1.8 1.7-1.7 2.9-2.4-.7-1.5.9-.6 2.4h-3.4l-.6-2.4-1.5-.9-2.4.7-1.7-2.9 1.8-1.7v-1.7L4.1 8.5l1.7-2.9 2.4.7 1.5-.9z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3"/></svg>
  </button>
@@ -310,7 +310,16 @@ to represent the company, product, or service to which they refer.**
  <form id="openForm"><label>Nome do operador<input name="operator" maxlength="60" readonly required></label><label>Valor inicial para troco (R$)<input name="amount" inputmode="decimal" value="0,00" aria-describedby="openingCashHelp" required></label><p class="hint" id="openingCashHelp">Informe o valor em dinheiro disponível para troco na abertura do caixa. Se a gaveta estiver vazia, informe R$ 0,00.</p><button class="primary">Confirmar abertura</button></form>
  <p class="error" role="status"></p>
 </dialog>
-<dialog id="catalogDialog"><div class="row"><h2>Produtos e estoque</h2><button data-close>Fechar</button></div>
+<dialog id="catalogDialog" class="stock-workspace" aria-labelledby="catalogTitle">
+ <div class="stock-head"><div><h2 id="catalogTitle">Produtos e estoque</h2><p id="catalogProductCount"></p></div><div class="stock-head-actions"><button type="button" class="primary" id="newProductBtn"><i class="fa-solid fa-plus" aria-hidden="true"></i> Novo produto</button><button type="button" data-close>Fechar</button></div></div>
+ <div class="stock-body">
+ <div class="catalog-batch"><span id="catalogBatchCount" role="status">0 registros pendentes</span><button type="button" id="catalogBatchDiscard">Descartar lote</button><button type="button" class="primary" id="catalogBatchSave" disabled><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Salvar todas as alterações</button></div>
+ <p id="catalogNotice" role="status" hidden></p><p class="error" role="status"></p>
+ <div class="stock-filters"><label>Buscar produto<input id="catalogSearch" type="search" placeholder="Nome, código ou fornecedor"></label><label>Estoque<select id="catalogStockFilter"><option value="all">Todos</option><option value="in">Em estoque</option><option value="out">Sem estoque</option></select></label><label>Fornecedor<select id="catalogSupplierFilter"><option value="">Todos</option></select></label></div>
+ <div id="catalogList"></div>
+ </div>
+</dialog>
+<dialog id="catalogEditor" aria-labelledby="catalogEditorTitle"><div class="row"><h2 id="catalogEditorTitle">Novo produto</h2><button type="button" data-close>Fechar</button></div>
  <form id="catalogForm">
   <label>Nome do produto<input name="product" maxlength="80" required></label><label>Nome do fornecedor (opcional)<input name="supplier" maxlength="120" placeholder="Ex.: Distribuidora" list="lcSuppliers"></label><datalist id="lcSuppliers"></datalist>
   <div class="fields">
@@ -325,10 +334,21 @@ to represent the company, product, or service to which they refer.**
    <label class="lc-toggle"><input id="hasVariants" type="checkbox"> Este produto possui variantes (tamanho, cor, sabor etc.)</label>
    <div id="variantArea" hidden><div class="row"><strong>Variantes do produto</strong><button type="button" id="addVariant">+ Adicionar variante</button></div><div id="variantRows"></div></div>
   </div>
-  <button class="primary" id="saveProduct">Cadastrar produto</button> <button type="button" id="resetProduct" hidden>Cancelar edição</button>
+  <button class="primary" id="saveProduct">Adicionar à lista</button> <button type="button" id="resetProduct">Cancelar</button>
  </form>
  <p class="error" role="status"></p>
- <div class="catalog-batch"><span id="catalogBatchCount" role="status">0 registros pendentes</span><button type="button" id="catalogBatchDiscard">Descartar lote</button><button type="button" class="primary" id="catalogBatchSave" disabled>Salvar todas as alterações</button></div><label>Filtrar catálogo<input id="catalogSearch" placeholder="Nome ou código"></label><div id="catalogList" class="list"></div>
+</dialog>
+<dialog id="stockControlDialog" class="stock-workspace" aria-labelledby="stockControlTitle">
+ <div class="stock-head"><div><h2 id="stockControlTitle">Controle de estoque</h2><p>Saídas, disponibilidade e reposição</p></div><div class="stock-head-actions"><button type="button" id="stockRefresh"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Atualizar</button><button type="button" data-close>Fechar</button></div></div>
+ <div class="stock-body">
+ <div class="stock-filters"><label>Período de vendas<select id="stockPeriod"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select></label><label>Meta de cobertura<select id="stockTarget"><option value="7">7 dias</option><option value="14" selected>14 dias</option><option value="30">30 dias</option></select></label></div>
+ <div id="stockMetrics" class="stock-metrics"></div>
+ <h3 class="stock-section-title">Mais vendidos</h3><p class="hint stock-rank-hint">Ranking por unidades vendidas · barras comparadas ao líder do período</p><div id="stockTop" class="stock-top"></div>
+ <h3 class="stock-section-title">Todos os produtos</h3>
+ <div class="stock-filters"><label>Buscar produto<input id="stockSearch" type="search" placeholder="Nome, código ou fornecedor"></label><label>Reposição<select id="stockStatusFilter"><option value="all">Todas</option><option value="urgent">Pedir agora / sem estoque</option><option value="soon">Planejar reposição</option><option value="ok">Estoque saudável</option><option value="none">Sem saídas</option></select></label></div>
+ <p id="stockCount" class="hint"></p><div id="stockRows"></div>
+ <p class="hint stock-note">Estimativas baseadas nas vendas registradas e não canceladas do período. Estoque atual é o saldo disponível; pedidos pendentes não contam como venda. Cobertura = saldo ÷ média diária. Pedir agora: até 3 dias de cobertura ou saldo zero; planejar: acima de 3 até 7 dias. Sem histórico, a necessidade deve ser revisada manualmente.</p>
+ </div>
 </dialog>
 <dialog id="avulsoReceiptDialog" aria-labelledby="avulsoReceiptTitle">
  <div class="row"><h2 id="avulsoReceiptTitle">Emitir recibo</h2><button type="button" data-close>Fechar</button></div>
@@ -537,7 +557,7 @@ to represent the company, product, or service to which they refer.**
 </nav>
 <dialog id="lcMobileMore" aria-labelledby="lcMobileMoreTitle">
  <div class="row"><h2 id="lcMobileMoreTitle">Mais opções</h2><form method="dialog"><button type="submit">Fechar</button></form></div>
- <div class="lc-more-links"><button type="button" data-mobile-target="priceManageBtn">Gestão de preços</button><button type="button" data-mobile-target="financeDashBtn">Dashboard financeiro</button><button type="button" data-mobile-target="returnsBtn">Controle de cascos</button><button type="button" data-mobile-target="deliveryBtn">Catálogo</button>
+ <div class="lc-more-links"><button type="button" data-mobile-target="stockControlBtn">Controle de estoque</button><button type="button" data-mobile-target="priceManageBtn">Gestão de preços</button><button type="button" data-mobile-target="financeDashBtn">Dashboard financeiro</button><button type="button" data-mobile-target="returnsBtn">Controle de cascos</button><button type="button" data-mobile-target="deliveryBtn">Catálogo</button>
   <button type="button" data-mobile-target="registerBtn">Movimentações de caixa</button>
   <button type="button" data-mobile-target="mensaisBtn">Mensalidades</button>
   <button type="button" data-mobile-target="avulsoReceiptBtn">Recibo</button>
@@ -549,6 +569,6 @@ to represent the company, product, or service to which they refer.**
 </dialog>
 
 
-<dialog id="deliveryDialog"><div class="row"><h2>Catálogo • Seu Vinícius</h2><button onclick="this.closest('dialog').close()">Fechar</button></div><div id="deliveryTabs"><button data-dtab="overview">Visão geral</button><button data-dtab="orders">Vendas e pedidos</button><button data-dtab="products">Produtos</button><button data-dtab="categories">Categorias</button><button data-dtab="settings">Configurações</button></div><p id="deliveryStatus"></p><div id="deliveryContent"></div></dialog><script src="script.js?v=svb-lote-1"></script><script src="delivery.js"></script>
+<dialog id="deliveryDialog"><div class="row"><h2>Catálogo • Seu Vinícius</h2><button onclick="this.closest('dialog').close()">Fechar</button></div><div id="deliveryTabs"><button data-dtab="overview">Visão geral</button><button data-dtab="orders">Vendas e pedidos</button><button data-dtab="products">Produtos</button><button data-dtab="categories">Categorias</button><button data-dtab="settings">Configurações</button></div><p id="deliveryStatus"></p><div id="deliveryContent"></div></dialog><script src="script.js?v=svb-estoque-2"></script><script src="delivery.js"></script>
 <script src="finance.js?v=svb-economia-1"></script><script src="club.js?v=svb-economia-1"></script></body>
 </html>
