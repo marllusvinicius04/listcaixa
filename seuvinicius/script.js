@@ -1291,6 +1291,11 @@ let currentReceipt = null;
 let justFinishedReceipt = false;
 const defaultStore = {storeName:'Caixa Rápido',taxId:'',phone:'',address:'',note:'Obrigado pela preferência!',paper:'80'};
 const store = () => ({...defaultStore,...state.store});
+// Loading compartilhado: mantém a tela bloqueada até a confirmação da API.
+window.lcLoading=(()=>{
+ let count=0; const dialog=document.createElement('dialog');dialog.id='lcOperationLoading';dialog.setAttribute('aria-label','Operação em andamento');dialog.innerHTML='<div class="lcLoadSpinner" aria-hidden="true"></div><strong role="status" aria-live="polite">Carregando…</strong><small>Aguarde um momento.</small>';document.body.append(dialog);dialog.addEventListener('cancel',e=>e.preventDefault());
+ return {start(message='Salvando alterações…'){count++;dialog.querySelector('strong').textContent=message;if(!dialog.open)dialog.showModal();let ended=false;return ()=>{if(ended)return;ended=true;count=Math.max(0,count-1);if(!count&&dialog.open)dialog.close();};}};
+})();
 function persist(next,removedProductIds){
  if(accessConfig?.blocked) throw new Error('Acesso temporariamente bloqueado.');
  if(window.LC_CLOUD_ERROR) throw new Error('A conexão foi interrompida. Atualize a página para reconectar.');
@@ -3099,11 +3104,12 @@ window.listCaixaTestarServidor = async function() {
  }
  function fail(err){if(accessConfig?.blocked)return;queue=Promise.resolve();window.LC_CLOUD_ERROR=true;window.LC_CLOUD_READY=false;$('lcSyncControls').hidden=true;gate.hidden=false;gate.style.display='flex';msg.textContent='Falha na sincronização. Não registre novas vendas até corrigir a conexão.';error.textContent=err.message;indicator.hidden=true;document.getElementById('lcCloudConnect').textContent='Reconectar';}
  function save(next,removedProductIds=[],operatorId=''){
-  const snapshot=structuredClone(next);changes++;busy++;indicator.hidden=false;indicator.textContent='Salvando alterações…';indicator.style.color='#7a4b10';
+  const snapshot=structuredClone(next);const finishLoading=window.lcLoading.start();changes++;busy++;indicator.hidden=false;indicator.textContent='Salvando alterações…';indicator.style.color='#7a4b10';
   queue=queue.then(()=>writeRemote(snapshot,removedProductIds,operatorId)).then(()=>{
    if(removedProductIds.length) status('Remoção do estoque confirmada.');
    busy--;if(!busy){sheetStatus(state);indicator.style.color='#197344';}}).catch(err=>{busy=0;fail(err);throw err;});
-  queue.catch(()=>{});
+  queue.then(finishLoading,finishLoading);
+   queue.catch(()=>{});
  }
  window.LC_CLOUD_SAVE=save;
  window.lcDeliveryOrders=async (change={})=>{await queue;const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'catalogManage',apiKey:key,...change})});const v=await r.json();if(!v.ok)throw Error(v.error);if(change.id){const fresh=await loadRemote();const next=readSheetState(fresh);baseRevision=next._lcRevision||'';loadOperatorView(next);render();}return v.data;};
