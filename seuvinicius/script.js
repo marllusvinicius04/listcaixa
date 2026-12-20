@@ -1454,7 +1454,16 @@ function unitPrice(product){
 function updateItemTotal(){
  const product=state.catalog.find(item=>item.id===selectedProductId);
  const quantity=Number($('quantityForm').elements.quantity.value);
- $('itemTotal').textContent=product && Number.isInteger(quantity) && quantity>0 && quantity<=available(product)?money(economyPrice(product,quantity+(state.cart.find(i=>i.id===product.id)?.qty||0))*quantity):'—';
+ const valid=product && Number.isInteger(quantity) && quantity>0 && quantity<=available(product);
+ const price=valid?economyPrice(product,quantity+(state.cart.find(i=>i.id===product.id)?.qty||0)):0;
+ const original=valid?product.cents*quantity:0;
+ const subtotal=price*quantity;
+ const saving=original-subtotal;
+ $('itemTotal').textContent=valid?money(subtotal):'—';
+ $('itemTotalCard').classList.toggle('economy-preview',saving>0);
+ $('itemOriginal').hidden=$('itemSavings').hidden=!(saving>0);
+ $('itemOriginal').textContent='De '+money(original);
+ $('itemSavings').textContent='Economizou − '+money(Math.max(0,saving));
 }
 $('quantityForm').elements.quantity.oninput=updateItemTotal;
 form('quantityForm',values=>{
