@@ -3016,7 +3016,7 @@ for(const [id,d] of Object.entries(paths)){const b=el(id);if(!b)continue;b.query
 // Endereço do serviço ListCaixa.
 // O servidor exige LC_API_KEY para consultar/gravar dados. Nunca publique essa chave no HTML.
 window.LISTCAIXA_API = {
-  url: 'https://script.google.com/macros/s/AKfycbwm01iOOwVPrRijcTeBQiX5v_-6TgUY5NCrqdw-MAfKK10NSNI-sYY096QAQ1Peh9w1jg/exec',
+  url: 'https://script.google.com/macros/s/AKfycbzoWqyZTFXfTGTaXHCCFhlRy1ofuaVBL_VHGext_ZFficL2JNNJr7SDpkGZCBTB_6BOOg/exec',
   mode: 'cloud',
   storage: 'cloud',
   connected: false
@@ -3106,6 +3106,9 @@ window.listCaixaTestarServidor = async function() {
   queue.catch(()=>{});
  }
  window.LC_CLOUD_SAVE=save;
+ window.lcDeliveryOrders=async (change={})=>{await queue;const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action:'catalogManage',apiKey:key,...change})});const v=await r.json();if(!v.ok)throw Error(v.error);return v.data;};
+ window.lcDeliveryFlush=()=>queue;
+
  const loginForm=$('lcCloudForm'), remember=$('lcCloudRemember');
  const enter=$('lcCloudConnect');
  loginForm.onsubmit=async event=>{
