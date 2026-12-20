@@ -3865,7 +3865,7 @@ function lcMonthlyGuide(item,pix,code){
  const sidebar=document.querySelector('.lc-sidebar');
  const nav=sidebar.querySelector('nav');
  const groups=[
-   ['Operação',[['catalogBtn','M3 7h18v13H3zM3 9l3-5h12l3 5M9 12h6'],['salesBtn','M4 4v16h16M7 14l4-4 4 2 4-6'],['registerBtn','M3 8h18v11H3zM3 11h18M15 15h3']]],
+   ['Operação',[['catalogBtn','M3 7h18v13H3zM3 9l3-5h12l3 5M9 12h6'],['salesBtn','M4 4v16h16M7 14l4-4 4 2 4-6'],['registerBtn','M3 8h18v11H3zM3 11h18M15 15h3'],['deliveryBtn','M3 7h18v14H3zM8 7V5a4 4 0 0 1 8 0v2']]],
    ['Financeiro',[['fiadosBtn','M4 6h16v12H4zM8 6v12M12 12h5'],['mensaisBtn','M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h2m4 0h2']]],
    ['Documentos',[['budgetBtn','M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7'],['avulsoReceiptBtn','M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8m-8 4h4']]],
    ['Configurações',[['storeBtn','M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8m-8 4h8'],['pixBtn','M12 3l9 9-9 9-9-9zM8 12l4-4 4 4-4 4z']]]
