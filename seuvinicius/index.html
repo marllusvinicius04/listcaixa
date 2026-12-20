@@ -174,7 +174,7 @@ Awesome, nor vice versa. **Please do not use brand logos for any purpose except
 to represent the company, product, or service to which they refer.**
 
 -->
-<link rel="stylesheet" href="style.css?v=svb-scroll-fix-4">
+<link rel="stylesheet" href="style.css?v=svb-pack-1">
 
 
 
@@ -320,6 +320,7 @@ to represent the company, product, or service to which they refer.**
    <label>Preço unitário (R$)<input name="price" inputmode="decimal" required></label>
    <label>Estoque (unidades)<input name="stock" type="number" min="0" max="999999" step="1" required></label>
   </div>
+  <section class="sv-pack"><h3>Embalagens e entrada de estoque</h3><p class="hint">O estoque acima é o saldo base. A entrada abaixo será somada ao salvar.</p><div class="fields"><label>Fardo · unidades<input name="sizeFardo" type="number" min="1" step="1"></label><label>Caixa · unidades<input name="sizeCaixa" type="number" min="1" step="1"></label><label>Engradado · unidades<input name="sizeEngradado" type="number" min="1" step="1"></label></div><div class="fields"><label>Tipo de entrada<select name="packKind"><option>Unidade</option><option>Fardo</option><option>Caixa</option><option>Engradado</option></select></label><label>Quantidade recebida<input name="packQty" type="number" min="0" step="1" value="0"></label><label>Unidades por embalagem<input name="packSize" type="number" min="1" step="1" value="1"></label><label>Custo por embalagem (opcional)<input name="packCost" inputmode="decimal"></label></div><div id="packPreview" role="status"></div></section>
   <div class="lc-variants">
    <label class="lc-toggle"><input id="hasVariants" type="checkbox"> Este produto possui variantes (tamanho, cor, sabor etc.)</label>
    <div id="variantArea" hidden><div class="row"><strong>Variantes do produto</strong><button type="button" id="addVariant">+ Adicionar variante</button></div><div id="variantRows"></div></div>
@@ -549,5 +550,5 @@ to represent the company, product, or service to which they refer.**
 
 
 <dialog id="deliveryDialog"><div class="row"><h2>Catálogo • Seu Vinícius</h2><button onclick="this.closest('dialog').close()">Fechar</button></div><div id="deliveryTabs"><button data-dtab="overview">Visão geral</button><button data-dtab="orders">Vendas e pedidos</button><button data-dtab="products">Produtos</button><button data-dtab="categories">Categorias</button><button data-dtab="settings">Configurações</button></div><p id="deliveryStatus"></p><div id="deliveryContent"></div></dialog><script src="script.js"></script><script src="delivery.js"></script>
-<script src="finance.js"></script><script src="club.js?v=svb-scroll-fix-4"></script></body>
+<script src="finance.js?v=svb-gestao-pro-5"></script><script src="club.js?v=svb-gestao-pro-5"></script></body>
 </html>
